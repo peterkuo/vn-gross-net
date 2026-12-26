@@ -1,0 +1,1757 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="author" content="TaiOne">
+  <meta name="theme-color" content="#f5f3ec">
+  <meta name="description" content="Vietnam Gross to Net Salary calculator — instant offline breakdown of BHXH 8%, BHYT 1.5%, BHTN 1% with statutory &amp; regional caps, family deductions (11M + 4.4M), and 7-tier PIT (5%–35%).">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="VN Gross to Net Salary">
+  <meta property="og:description" content="Calculate Vietnam Gross ↔ Net salary offline with 2025–2026 statutory BHXH/BHYT/BHTN caps, family deductions, and 7-tier PIT.">
+  <title>VN Gross to Net Salary</title>
+  <meta name="robots" content="noindex">
+  <style>
+:root {
+  --bg: #f5f3ec;
+  --surface: #fffef9;
+  --ink: #252f28;
+  --muted: #5b665e;
+  --accent: #2f5746;
+  --accent-soft: #e6eee9;
+  --ins: #c88a2e;
+  --danger: #a63429;
+  --line: #e2e0d5;
+  --soft: #ebe8dd;
+  --radius: 14px;
+  --tap-min: 44px;
+  font: 100%/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+}
+
+* { box-sizing: border-box }
+
+/* Keep the backdrop full-bleed and the header below the upper blur. */
+:root { --top-gap: 40px }
+@supports (height: 1svh) {
+  :root { --top-gap: clamp(40px, 6svh, 72px) }
+}
+@media (max-height: 500px) {
+  :root { --top-gap: 28px }
+}
+
+body {
+  margin: 0;
+  padding: calc(env(safe-area-inset-top, 0px) + var(--top-gap)) max(14px, env(safe-area-inset-right)) max(22px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: grid;
+  justify-items: center;
+}
+
+main {
+  width: min(100%, 46rem);
+  min-width: 0;
+  display: grid;
+  gap: 12px;
+  align-content: start;
+}
+
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.brand {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.title-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.title-row strong {
+  font-size: 1.08rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.region-badge {
+  font-size: 0.72rem;
+  font-weight: 600;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: var(--soft);
+  color: var(--muted);
+  border: 1px solid var(--line);
+}
+
+.ver-wrap {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 5px;
+  font-size: 0.82rem;
+  color: var(--muted);
+  user-select: text;
+}
+
+.beta-tag { color: var(--muted); font-weight: 500 }
+.byline { color: var(--muted); opacity: 0.85 }
+
+.top-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-inline-start: auto;
+}
+
+button, select, input[type="number"], #offline {
+  min-width: var(--tap-min);
+  min-height: var(--tap-min);
+  font: inherit;
+  border: 0;
+  border-radius: 11px;
+  background: var(--soft);
+  color: inherit;
+  padding: 8px 10px;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+#language {
+  min-width: max(7.4rem, 112px);
+  max-width: none;
+  white-space: nowrap;
+  font-size: 0.94rem;
+}
+
+button:active { filter: brightness(0.92) }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px }
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 14px 16px;
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+
+.hero-card { gap: 10px }
+
+.hero-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.dir-switch {
+  display: inline-flex;
+  gap: 4px;
+  background: var(--bg);
+  padding: 3px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+}
+
+.pill-dir {
+  min-height: 44px;
+  padding: 6px 12px;
+  border-radius: 9px;
+  font-size: 0.88rem;
+  font-weight: 600;
+  background: transparent;
+  color: var(--muted);
+}
+
+.pill-dir[aria-pressed="true"] {
+  background: var(--accent);
+  color: #fff;
+}
+
+.status-pill {
+  font-size: 0.8rem;
+  font-weight: 600;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+}
+
+.hero-body {
+  display: grid;
+  gap: 4px;
+}
+
+.label {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+#heroValue {
+  font-size: clamp(2rem, 7vw, 2.85rem);
+  font-weight: 700;
+  line-height: 1.12;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+
+.sub-metric {
+  font-size: 0.9rem;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.num { font-variant-numeric: tabular-nums }
+.muted { color: var(--muted); font-size: 0.84rem }
+.accent-text { color: var(--accent) }
+.danger-text { color: var(--danger) }
+
+.comp-wrap {
+  display: grid;
+  gap: 6px;
+  padding-top: 4px;
+}
+
+#compSvg {
+  display: block;
+  width: 100%;
+  height: 16px;
+  border-radius: 8px;
+  overflow: hidden;
+  background: var(--soft);
+}
+
+.legend {
+  display: flex;
+  gap: 14px;
+  flex-wrap: wrap;
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+
+.leg-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.swatch {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+}
+.swatch-net { background: var(--accent) }
+.swatch-ins { background: var(--ins) }
+.swatch-pit { background: var(--danger) }
+
+.field {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+
+.stepper {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 6px;
+  align-items: center;
+}
+
+.stepper button {
+  min-width: 56px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  background: var(--soft);
+}
+
+.stepper input[type="number"] {
+  width: 100%;
+  min-width: 0;
+  text-align: center;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  cursor: text;
+}
+
+.preset-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.pill-sm {
+  flex: 1 0 3.2rem;
+  min-width: 48px;
+  min-height: 44px;
+  padding: 6px 8px;
+  font-size: 0.86rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  border: 1px solid var(--line);
+  background: var(--bg);
+}
+
+.pill-sm[aria-pressed="true"] {
+  background: var(--accent);
+  color: #fff;
+  border-color: var(--accent);
+}
+
+.two-col {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr);
+  gap: 12px;
+  align-items: start;
+}
+
+.region-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.seg-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  padding: 6px 4px;
+  min-height: 48px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  text-align: center;
+}
+
+.seg-btn strong { font-size: 0.84rem }
+.seg-btn small { font-size: 0.7rem; color: var(--muted); font-variant-numeric: tabular-nums }
+.seg-btn[aria-pressed="true"] {
+  background: var(--accent);
+  color: #fff;
+  border-color: var(--accent);
+}
+.seg-btn[aria-pressed="true"] small { color: #e6eee9 }
+
+.mode-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.mode-btn {
+  font-size: 0.86rem;
+  font-weight: 600;
+  padding: 8px 10px;
+  min-height: 44px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+}
+
+.mode-btn[aria-pressed="true"] {
+  background: var(--accent);
+  color: #fff;
+  border-color: var(--accent);
+}
+
+.custom-ins-row[hidden] { display: none }
+
+.section-title {
+  margin: 0;
+  font-size: 0.96rem;
+  font-weight: 700;
+}
+
+.bd-list {
+  margin: 0;
+  display: grid;
+  gap: 4px;
+}
+
+.bd-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 5px 0;
+  border-bottom: 1px solid var(--line);
+  font-size: 0.9rem;
+}
+
+.bd-row dt {
+  color: var(--muted);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.bd-row dd {
+  margin: 0;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.bd-row.bd-strong dt,
+.bd-row.bd-sub dt,
+.bd-row.bd-final dt {
+  color: var(--ink);
+  font-weight: 700;
+}
+
+.bd-row.bd-final {
+  border-bottom: 0;
+  padding-top: 8px;
+  font-size: 1rem;
+}
+
+.cap-tag {
+  font-size: 0.7rem;
+  font-weight: 600;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: var(--soft);
+  color: var(--muted);
+}
+.cap-tag[hidden] { display: none }
+
+.pit-details {
+  border-block: 1px solid var(--line);
+  padding-block: 4px;
+}
+
+.pit-details summary {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--accent);
+  cursor: pointer;
+}
+
+.pit-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.82rem;
+  margin-bottom: 8px;
+  font-variant-numeric: tabular-nums;
+}
+
+.pit-table th,
+.pit-table td {
+  padding: 5px 6px;
+  border-bottom: 1px solid var(--line);
+  text-align: end;
+}
+
+.pit-table th:first-child,
+.pit-table td:first-child {
+  text-align: start;
+}
+
+.pit-table tr.is-active td {
+  font-weight: 700;
+  color: var(--ink);
+  background: var(--bg);
+}
+
+.emp-strip {
+  display: grid;
+  gap: 6px;
+}
+
+.emp-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.emp-cell {
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 8px 10px;
+  display: grid;
+  gap: 2px;
+}
+
+.emp-cell span {
+  font-size: 0.74rem;
+  color: var(--muted);
+}
+
+.emp-cell strong {
+  font-size: 0.9rem;
+}
+
+.action-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+
+.btn-primary {
+  flex: 1 1 12rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  font-weight: 700;
+  background: var(--accent);
+  color: #fff;
+}
+
+.btn-ghost {
+  background: transparent;
+  border: 1px solid var(--line);
+  color: var(--muted);
+  padding: 8px 14px;
+}
+
+.btn-ico {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  flex: none;
+}
+
+.disclaimer {
+  margin: 0;
+  font-size: 0.78rem;
+  color: var(--muted);
+  line-height: 1.45;
+}
+
+@media (max-width: 640px) {
+  .two-col { grid-template-columns: 1fr }
+  .region-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) }
+  .emp-grid { grid-template-columns: 1fr }
+}
+
+/* Help dialog & template update/history/footer rules */
+dialog {
+  color: inherit;
+  width: min(92vw, 30rem);
+  max-height: 86dvh;
+  overflow: auto;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--surface);
+  padding: 20px;
+}
+dialog::backdrop { background: #262d294d }
+dialog form { display: flex; align-items: center; justify-content: space-between; gap: 10px }
+h2 { margin: 0 }
+h3 { margin: 1rem 0 .25rem; font-size: 1rem }
+p { margin-top: .25rem }
+
+.help-section {
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--line);
+}
+
+#offline { display: block; margin-top: 1rem; text-align: center; text-decoration: none }
+footer { border-top: 1px solid #d3d3c9; margin-top: 1.5rem; padding-top: 1rem; font-size: .92rem }
+.footer-links { display: flex; flex-direction: column; align-items: flex-start; gap: .25rem }
+.footer-links a { min-height: 44px; display: inline-flex; align-items: center }
+footer a, summary { color: var(--accent); cursor: pointer }
+pre { white-space: pre-wrap; overflow-wrap: anywhere }
+
+#update[hidden] { display: none }
+#update { max-width: 100%; padding: 8px 12px; border-radius: 10px; background: var(--soft); overflow-wrap: anywhere; margin-top: 12px }
+#update:disabled { opacity: .6 }
+#updateStatus:not(:empty) { display: block; margin-block: 6px; font-size: .94rem }
+#offline { overflow-wrap: anywhere }
+
+#versions { margin-block: 1rem; border-block: 1px solid var(--line, #d3d3c9); overflow-wrap: anywhere }
+#versions summary { display: list-item; margin: 0; padding-block: 12px; min-height: 46px; font-weight: 600; cursor: pointer }
+#versions[open] { padding-bottom: 10px }
+#versions p { margin: 6px 0 12px; font-size: .94rem; line-height: 1.5 }
+.current-version { font-weight: 600 }
+#pastVersions { list-style: none; padding: 0; margin: 0 }
+#pastVersions li { display: flex; align-items: center; gap: 6px; padding: 8px 0; border-top: 1px solid var(--line, #d3d3c9); flex-wrap: wrap }
+#pastVersions div { flex: 1 0 6rem; font-weight: 600; font-variant-numeric: tabular-nums }
+#pastVersions time { display: block; font-weight: 400; font-size: .85rem; color: var(--muted) }
+#pastVersions a, #allVersions { display: flex; align-items: center; justify-content: center; font: inherit; color: inherit; background: var(--soft); text-decoration: none; padding: 8px 12px; border-radius: 12px; min-width: 48px; min-height: 44px; text-align: center; touch-action: manipulation }
+#pastVersions span { display: flex; flex-wrap: wrap; gap: 6px; flex: 2 0 max-content; max-width: 100% }
+#pastVersions a { flex: 1 0 auto; min-width: 4rem; max-width: 100%; overflow-wrap: break-word }
+#allVersions { width: 100%; margin-top: 4px; cursor: pointer }
+#versions [hidden] { display: none }
+#versions :focus-visible { outline: 2px solid currentColor; outline-offset: -2px }
+#pastVersions a:active { opacity: .72 }
+
+#toast {
+  position: fixed;
+  inset: auto auto calc(env(safe-area-inset-bottom, 0px) + 18px) 50%;
+  transform: translateX(-50%);
+  margin: 0;
+  padding: 10px 16px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--surface);
+  font-size: .92rem;
+  max-width: min(92vw, 26rem);
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  text-align: center;
+  box-shadow: 0 6px 20px #0003;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity .18s ease;
+}
+#toast:popover-open, #toast.show { opacity: 1 }
+#toast.has-action { pointer-events: auto }
+#undoBtn[hidden] { display: none }
+#undoBtn {
+  min-width: auto;
+  min-height: 36px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+</style>
+</head>
+<body>
+  <main>
+    <header class="topbar">
+      <div class="brand">
+        <div class="title-row">
+          <strong id="appTitle">VN Gross to Net Salary</strong>
+          <span class="region-badge" data-text="regionBadge">VN Only</span>
+        </div>
+        <span class="ver-wrap" dir="ltr">
+          <small id="version"></small>
+          <small class="beta-tag">· Beta</small>
+          <small class="byline">by TaiOne</small>
+        </span>
+      </div>
+      <div class="top-actions">
+        <select id="language" aria-label="Language"></select>
+        <button id="help" type="button" aria-label="Help" aria-haspopup="dialog">?</button>
+      </div>
+    </header>
+
+    <section class="card hero-card" aria-live="polite">
+      <div class="hero-head">
+        <div class="dir-switch" role="group" aria-label="Conversion direction">
+          <button type="button" class="pill-dir" data-dir="gross-to-net" data-text="dirGrossToNet">Gross → Net</button>
+          <button type="button" class="pill-dir" data-dir="net-to-gross" data-text="dirNetToGross">Net → Gross</button>
+        </div>
+        <span id="effRatePill" class="status-pill">Take-home 84.1%</span>
+      </div>
+      <div class="hero-body">
+        <span id="heroLabel" class="label">Estimated Net Salary</span>
+        <output id="heroValue" dir="ltr">25,222,500 ₫</output>
+        <span id="heroSub" class="sub-metric num" dir="ltr"></span>
+      </div>
+      <div class="comp-wrap">
+        <svg id="compSvg" viewBox="0 0 600 18" role="img" aria-label="Salary composition bar"></svg>
+        <div class="legend" dir="ltr">
+          <span class="leg-item"><i class="swatch swatch-net"></i><span data-text="legendNet">Net</span></span>
+          <span class="leg-item"><i class="swatch swatch-ins"></i><span data-text="legendIns">Insurance</span></span>
+          <span class="leg-item"><i class="swatch swatch-pit"></i><span data-text="legendPit">PIT Tax</span></span>
+        </div>
+      </div>
+    </section>
+
+    <section class="card controls-card">
+      <div class="field">
+        <label id="salaryLabel" for="salary" class="label">Monthly Gross Salary (VND)</label>
+        <div class="stepper">
+          <button id="salaryDown" type="button" aria-label="-1,000,000 VND">−1M</button>
+          <input id="salary" type="number" inputmode="numeric" min="0" max="1000000000" step="500000" value="30000000">
+          <button id="salaryUp" type="button" aria-label="+1,000,000 VND">+1M</button>
+        </div>
+        <div class="preset-row" role="group" aria-label="Quick salary presets">
+          <button type="button" class="pill-sm" data-preset="15000000">15M</button>
+          <button type="button" class="pill-sm" data-preset="20000000">20M</button>
+          <button type="button" class="pill-sm" data-preset="30000000">30M</button>
+          <button type="button" class="pill-sm" data-preset="50000000">50M</button>
+          <button type="button" class="pill-sm" data-preset="80000000">80M</button>
+          <button type="button" class="pill-sm" data-preset="100000000">100M</button>
+        </div>
+        <small id="salaryEquiv" class="muted num"></small>
+      </div>
+
+      <div class="two-col">
+        <div class="field">
+          <label for="dependents" class="label" data-text="dependentsLabel">Dependents</label>
+          <div class="stepper">
+            <button id="dependentsDown" type="button" aria-label="-1">−</button>
+            <input id="dependents" type="number" inputmode="numeric" min="0" max="20" step="1" value="0">
+            <button id="dependentsUp" type="button" aria-label="+1">+</button>
+          </div>
+          <small id="depEquiv" class="muted num"></small>
+        </div>
+
+        <div class="field">
+          <span class="label" data-text="regionLabel">Minimum wage region</span>
+          <div class="region-grid" role="group">
+            <button type="button" class="seg-btn" data-region-tier="1">
+              <strong data-text="region1">Region I</strong>
+              <small dir="ltr">4.96M</small>
+            </button>
+            <button type="button" class="seg-btn" data-region-tier="2">
+              <strong data-text="region2">Region II</strong>
+              <small dir="ltr">4.41M</small>
+            </button>
+            <button type="button" class="seg-btn" data-region-tier="3">
+              <strong data-text="region3">Region III</strong>
+              <small dir="ltr">3.86M</small>
+            </button>
+            <button type="button" class="seg-btn" data-region-tier="4">
+              <strong data-text="region4">Region IV</strong>
+              <small dir="ltr">3.45M</small>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="field">
+        <span class="label" data-text="insBaseLabel">Insurance contribution base</span>
+        <div class="mode-row" role="group">
+          <button type="button" class="mode-btn" data-ins-base="full" data-text="insFull">Full official salary</button>
+          <button type="button" class="mode-btn" data-ins-base="custom" data-text="insCustom">Custom insurance salary</button>
+        </div>
+        <div id="customInsRow" class="stepper custom-ins-row" hidden>
+          <button id="customInsDown" type="button" aria-label="-500,000 VND">−500k</button>
+          <input id="customIns" type="number" inputmode="numeric" min="0" max="1000000000" step="100000" value="5500000" aria-label="Insurance salary">
+          <button id="customInsUp" type="button" aria-label="+500,000 VND">+500k</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="card breakdown-card">
+      <h2 class="section-title" data-text="bdHeading">Statutory Breakdown</h2>
+      <dl class="bd-list">
+        <div class="bd-row bd-strong">
+          <dt data-text="rowGross">Gross salary</dt>
+          <dd id="rowGross" class="num" dir="ltr">0 ₫</dd>
+        </div>
+        <div class="bd-row">
+          <dt><span data-text="rowBhxh">Social insurance (BHXH 8%)</span> <small id="bhxhCapNote" class="cap-tag" hidden data-text="cappedTag">capped</small></dt>
+          <dd id="rowBhxh" class="num" dir="ltr">0 ₫</dd>
+        </div>
+        <div class="bd-row">
+          <dt><span data-text="rowBhyt">Health insurance (BHYT 1.5%)</span> <small id="bhytCapNote" class="cap-tag" hidden data-text="cappedTag">capped</small></dt>
+          <dd id="rowBhyt" class="num" dir="ltr">0 ₫</dd>
+        </div>
+        <div class="bd-row">
+          <dt><span data-text="rowBhtn">Unemployment insurance (BHTN 1%)</span> <small id="bhtnCapNote" class="cap-tag" hidden data-text="cappedTag">capped</small></dt>
+          <dd id="rowBhtn" class="num" dir="ltr">0 ₫</dd>
+        </div>
+        <div class="bd-row bd-sub">
+          <dt data-text="rowInsTotal">Total employee insurance (10.5%)</dt>
+          <dd id="rowInsTotal" class="num" dir="ltr">0 ₫</dd>
+        </div>
+        <div class="bd-row">
+          <dt data-text="rowPreTax">Income before tax</dt>
+          <dd id="rowPreTax" class="num" dir="ltr">0 ₫</dd>
+        </div>
+        <div class="bd-row">
+          <dt data-text="rowPersonalDed">Personal deduction</dt>
+          <dd id="rowPersonalDed" class="num" dir="ltr">−11,000,000 ₫</dd>
+        </div>
+        <div class="bd-row">
+          <dt data-text="rowDepDed">Dependent deduction</dt>
+          <dd id="rowDepDed" class="num" dir="ltr">0 ₫</dd>
+        </div>
+        <div class="bd-row">
+          <dt data-text="rowTaxable">Taxable income</dt>
+          <dd id="rowTaxable" class="num" dir="ltr">0 ₫</dd>
+        </div>
+        <div class="bd-row">
+          <dt data-text="rowPit">Personal income tax (PIT)</dt>
+          <dd id="rowPit" class="num danger-text" dir="ltr">0 ₫</dd>
+        </div>
+        <div class="bd-row bd-final">
+          <dt data-text="rowNet">Net take-home salary</dt>
+          <dd id="rowNet" class="num accent-text" dir="ltr">0 ₫</dd>
+        </div>
+      </dl>
+
+      <details id="pitDetails" class="pit-details">
+        <summary data-text="pitDetailsTitle">7-tier progressive PIT details</summary>
+        <table class="pit-table">
+          <thead>
+            <tr>
+              <th data-text="pitColTier">Bracket</th>
+              <th data-text="pitColRate">Rate</th>
+              <th data-text="pitColTaxable">Taxable</th>
+              <th data-text="pitColTax">Tax</th>
+            </tr>
+          </thead>
+          <tbody id="pitTbody"></tbody>
+        </table>
+      </details>
+
+      <div class="emp-strip">
+        <span class="label" data-text="empHeading">Employer Cost (Est.)</span>
+        <div class="emp-grid">
+          <div class="emp-cell">
+            <span data-text="empGross">Gross salary</span>
+            <strong id="empGross" class="num" dir="ltr">0 ₫</strong>
+          </div>
+          <div class="emp-cell">
+            <span data-text="empIns">Employer ins. (21.5%)</span>
+            <strong id="empIns" class="num" dir="ltr">0 ₫</strong>
+          </div>
+          <div class="emp-cell">
+            <span data-text="empTotal">Total employer cost</span>
+            <strong id="empTotal" class="num" dir="ltr">0 ₫</strong>
+          </div>
+        </div>
+      </div>
+
+      <div class="action-row">
+        <button id="shareBtn" type="button" class="btn-primary">
+          <svg class="btn-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>
+          <span data-text="shareBtn">Share summary</span>
+        </button>
+        <button id="resetBtn" type="button" class="btn-ghost" data-text="resetBtn">Reset</button>
+      </div>
+      <p id="disclaimerShort" class="disclaimer" data-text="disclaimerShort"></p>
+    </section>
+  </main>
+
+  <dialog aria-labelledby="guide">
+    <form method="dialog">
+      <h2 id="guide" data-text="help">Help &amp; Rules</h2>
+      <button id="close" aria-label="Close">×</button>
+    </form>
+
+    <section class="help-section">
+      <h3 data-text="rulesHeading">Vietnam Statutory Rates (2025–2026)</h3>
+      <p data-text="rulesInsurance" data-bold="true"></p>
+      <p data-text="rulesPit" data-bold="true"></p>
+      <p data-text="rulesEmployer" data-bold="true"></p>
+    </section>
+
+    <section class="help-section">
+      <h3 data-text="regionHeading">Applicable Region &amp; Disclaimer</h3>
+      <p data-text="regionNotice"></p>
+    </section>
+
+    <p data-text="fixedVersion"></p>
+
+    <footer>
+      <p data-text="author"></p>
+      <div class="footer-links">
+        <a id="moreApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="moreApps">More apps by TaiOne ↗</a>
+        <a id="feedback" href="https://peterkuo.github.io/webApps/feedback/?app=vn-gross-net&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedback">Report issue / suggestion / wish</a>
+        <details dir="ltr" lang="en"><summary>© 2026 TaiOne · MIT License</summary><pre>MIT License
+
+Copyright (c) 2026 TaiOne
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.</pre></details>
+      </div>
+    </footer>
+  </dialog>
+
+  <div id="toast" popover="manual" role="status" aria-live="polite">
+    <span id="toastText"></span>
+    <button id="undoBtn" type="button" hidden data-text="undo">Undo</button>
+  </div>
+<script>
+const RELEASE = 'v001';
+</script>
+<script>
+'use strict';
+
+// (A)-class Vietnam-specific app: UI supports Vietnamese (vi) + English (en).
+// Unsupported primary browser languages fall back to English per webapp-kit/languages.md.
+const messages = {
+  "en": {
+    "name": "English",
+    "appTitle": "VN Gross to Net Salary",
+    "regionBadge": "VN Only",
+    "language": "Language",
+    "auto": "Automatic",
+    "help": "Help & Rules",
+    "close": "Close",
+    "dirGrossToNet": "Gross → Net",
+    "dirNetToGross": "Net → Gross",
+    "heroLabelNet": "Estimated Net Salary",
+    "heroLabelGross": "Estimated Gross Salary",
+    "effRateText": "Take-home {pct}%",
+    "heroSubGrossToNet": "Gross {gross} · Deductions −{ded}",
+    "heroSubNetToGross": "Target Net {net} · Total deductions −{ded}",
+    "legendNet": "Net",
+    "legendIns": "Insurance",
+    "legendPit": "PIT Tax",
+    "salaryLabelGross": "Monthly Gross Salary (VND)",
+    "salaryLabelNet": "Target Monthly Net Salary (VND)",
+    "millionUnit": "{m}M VND / month",
+    "dependentsLabel": "Dependents",
+    "depEquiv": "{n} × 4.4M = {amt}",
+    "regionLabel": "Minimum wage region",
+    "region1": "Region I",
+    "region2": "Region II",
+    "region3": "Region III",
+    "region4": "Region IV",
+    "insBaseLabel": "Insurance contribution base",
+    "insFull": "Full official salary",
+    "insCustom": "Custom insurance salary",
+    "customInsLabel": "Insurance salary (VND)",
+    "bdHeading": "Statutory Breakdown",
+    "rowGross": "Gross salary",
+    "rowBhxh": "Social insurance (BHXH 8%)",
+    "rowBhyt": "Health insurance (BHYT 1.5%)",
+    "rowBhtn": "Unemployment insurance (BHTN 1%)",
+    "rowInsTotal": "Total employee insurance (10.5%)",
+    "rowPreTax": "Income before tax",
+    "rowPersonalDed": "Personal deduction",
+    "rowDepDed": "Dependent deduction",
+    "rowTaxable": "Taxable income",
+    "rowPit": "Personal income tax (PIT)",
+    "rowNet": "Net take-home salary",
+    "cappedTag": "capped",
+    "pitDetailsTitle": "7-tier progressive PIT details",
+    "pitColTier": "Bracket",
+    "pitColRate": "Rate",
+    "pitColTaxable": "Taxable",
+    "pitColTax": "Tax",
+    "empHeading": "Employer Cost (Est.)",
+    "empGross": "Gross salary",
+    "empIns": "Employer ins. (21.5%)",
+    "empTotal": "Total employer cost",
+    "shareBtn": "Share summary",
+    "resetBtn": "Reset",
+    "shareTitle": "Vietnam Gross ↔ Net Salary",
+    "copied": "Summary copied to clipboard.",
+    "shareFailed": "Could not share or copy. Please select text from screen.",
+    "resetDone": "Inputs reset.",
+    "undo": "Undo",
+    "disclaimerShort": "Local estimate only (Vietnam 2025–2026 statutory rates: Decree 73 & 74/2024, PIT 7-tier 5%–35%). Not official tax, payroll, or legal advice.",
+    "rulesHeading": "Vietnam Statutory Rates (2025–2026)",
+    "rulesInsurance": "Employee insurance is **10.5%**: **BHXH 8%** and **BHYT 1.5%** are capped at 20× base salary (2,340,000 ₫ → **46,800,000 ₫** ceiling, Decree 73/2024/NĐ-CP). **BHTN 1%** is capped at 20× regional minimum wage (Decree 74/2024/NĐ-CP: **I 4.96M**, **II 4.41M**, **III 3.86M**, **IV 3.45M**).",
+    "rulesPit": "Tax deductions are **11,000,000 ₫** personal + **4,400,000 ₫** per dependent (Resolution 954/2020/UBTVQH14). Taxable income uses **7 progressive PIT brackets (5% → 35%)**.",
+    "rulesEmployer": "Employer cost adds **21.5%** insurance (**BHXH 17.5%**, **BHYT 3%**, **BHTN 1%**); optional 2% trade union fee is not included.",
+    "regionHeading": "Applicable Region & Disclaimer",
+    "regionNotice": "Built strictly for Vietnam payroll and PIT estimation (VN). All calculations stay on your device. Confirm exact payslip deductions with your HR, accountant, or local tax authority.",
+    "pastTitle": "Version history",
+    "pastCurrent": "Current version",
+    "pastHint": "Open a fixed version in a new tab with separate settings, or download its HTML file. Your current app stays unchanged.",
+    "openPast": "Open",
+    "savePast": "Download",
+    "pastAll": "Show all versions",
+    "pastLoading": "Loading…",
+    "pastEmpty": "No earlier versions available.",
+    "pastUnavailable": "Connect to the internet and reopen version history to retry.",
+    "installApple": "In Safari, tap Share → Add to Home Screen → Add.",
+    "installAndroid": "In Chrome, open the ⋮ menu and choose Install or Add to Home screen. Follow the prompts.",
+    "download": "Download offline HTML",
+    "browserUpdates": "Your browser checks for updates when you open this page.",
+    "updates": "To update this installed app, select “Check for updates and install”. The new version takes effect next time you open it.",
+    "downloadHelp": "Save the current version as an offline HTML file. This does not update the installed app. Download again for a newer version.",
+    "fixedVersion": "The HTML file never updates itself, even online. Download it again for a newer version.",
+    "author": "TaiOne sounds like Taiwan. If these little tools make your day a bit easier, I hope they’ll bring Taiwan a little closer to your heart.",
+    "moreApps": "More apps by TaiOne ↗",
+    "moreAppsAria": "More apps by TaiOne (opens in a new tab)",
+    "feedback": "Report issue / suggestion / wish",
+    "checkUpdate": "Check for updates and install",
+    "checking": "Checking…",
+    "latest": "Already up to date.",
+    "updated": "Update saved. It will apply next time you open the app.",
+    "updateFailed": "Update failed. Try again when online.",
+    "summaryTemplate": "Vietnam Salary ({dir}, Region {reg})\nGross: {gross} · Net: {net}\nInsurance (10.5%): −{ins} · PIT: −{pit}\nDependents: {dep} · Employer cost: {emp}"
+  },
+  "vi": {
+    "name": "Tiếng Việt",
+    "appTitle": "Tính lương Gross ↔ Net",
+    "regionBadge": "Chỉ VN",
+    "language": "Ngôn ngữ",
+    "auto": "Tự động",
+    "help": "Hướng dẫn & Quy định",
+    "close": "Đóng",
+    "dirGrossToNet": "Gross → Net",
+    "dirNetToGross": "Net → Gross",
+    "heroLabelNet": "Lương Net ước tính",
+    "heroLabelGross": "Lương Gross ước tính",
+    "effRateText": "Thực nhận {pct}%",
+    "heroSubGrossToNet": "Gross {gross} · Khấu trừ −{ded}",
+    "heroSubNetToGross": "Net mục tiêu {net} · Tổng khấu trừ −{ded}",
+    "legendNet": "Thực nhận",
+    "legendIns": "Bảo hiểm",
+    "legendPit": "Thuế TNCN",
+    "salaryLabelGross": "Lương Gross hàng tháng (VND)",
+    "salaryLabelNet": "Lương Net mục tiêu (VND)",
+    "millionUnit": "{m} triệu đ / tháng",
+    "dependentsLabel": "Người phụ thuộc",
+    "depEquiv": "{n} × 4,4 triệu = {amt}",
+    "regionLabel": "Vùng lương tối thiểu",
+    "region1": "Vùng I",
+    "region2": "Vùng II",
+    "region3": "Vùng III",
+    "region4": "Vùng IV",
+    "insBaseLabel": "Mức đóng bảo hiểm",
+    "insFull": "Trên lương chính thức",
+    "insCustom": "Mức đóng khác",
+    "customInsLabel": "Lương đóng bảo hiểm (VND)",
+    "bdHeading": "Chi tiết khấu trừ theo luật",
+    "rowGross": "Lương Gross",
+    "rowBhxh": "Bảo hiểm xã hội (BHXH 8%)",
+    "rowBhyt": "Bảo hiểm y tế (BHYT 1,5%)",
+    "rowBhtn": "Bảo hiểm thất nghiệp (BHTN 1%)",
+    "rowInsTotal": "Tổng bảo hiểm NLĐ (10,5%)",
+    "rowPreTax": "Thu nhập trước thuế",
+    "rowPersonalDed": "Giảm trừ gia cảnh bản thân",
+    "rowDepDed": "Giảm trừ người phụ thuộc",
+    "rowTaxable": "Thu nhập tính thuế",
+    "rowPit": "Thuế thu nhập cá nhân (TNCN)",
+    "rowNet": "Lương Net thực nhận",
+    "cappedTag": "trần",
+    "pitDetailsTitle": "Chi tiết thuế TNCN 7 bậc lũy tiến",
+    "pitColTier": "Bậc",
+    "pitColRate": "Thuế suất",
+    "pitColTaxable": "Chịu thuế",
+    "pitColTax": "Tiền thuế",
+    "empHeading": "Chi phí phía công ty (ước tính)",
+    "empGross": "Lương Gross",
+    "empIns": "Bảo hiểm công ty (21,5%)",
+    "empTotal": "Tổng chi phí công ty",
+    "shareBtn": "Chia sẻ kết quả",
+    "resetBtn": "Đặt lại",
+    "shareTitle": "Tính lương Gross ↔ Net Việt Nam",
+    "copied": "Đã sao chép tóm tắt kết quả.",
+    "shareFailed": "Không thể chia sẻ hoặc sao chép. Hãy chọn chữ trên màn hình.",
+    "resetDone": "Đã đặt lại dữ liệu.",
+    "undo": "Hoàn tác",
+    "disclaimerShort": "Chỉ mang tính tham khảo tại chỗ (mức 2025–2026: NĐ 73 & 74/2024, thuế TNCN 7 bậc 5%–35%). Không thay thế tư vấn thuế, nhân sự hay pháp lý chính thức.",
+    "rulesHeading": "Căn cứ pháp lý Việt Nam (2025–2026)",
+    "rulesInsurance": "Bảo hiểm người lao động **10,5%**: **BHXH 8%** và **BHYT 1,5%** trần 20× lương cơ sở (2.340.000 ₫ → trần **46.800.000 ₫**, NĐ 73/2024/NĐ-CP). **BHTN 1%** trần 20× lương tối thiểu vùng (NĐ 74/2024/NĐ-CP: **I 4,96tr**, **II 4,41tr**, **III 3,86tr**, **IV 3,45tr**).",
+    "rulesPit": "Giảm trừ gia cảnh **11.000.000 ₫** bản thân + **4.400.000 ₫**/người phụ thuộc (NQ 954/2020/UBTVQH14). Thu nhập tính thuế áp dụng **biểu thuế 7 bậc (5% → 35%)**.",
+    "rulesEmployer": "Người sử dụng lao động đóng thêm **21,5%** bảo hiểm (**BHXH 17,5%**, **BHYT 3%**, **BHTN 1%**); chưa tính 2% kinh phí công đoàn.",
+    "regionHeading": "Phạm vi áp dụng & Miễn trừ",
+    "regionNotice": "Thiết kế riêng cho quy định lương và thuế TNCN tại Việt Nam (VN). Mọi tính toán chạy trên máy bạn. Vui lòng đối chiếu lại với bộ phận nhân sự, kế toán hoặc cơ quan thuế khi lập bảng lương chính thức.",
+    "pastTitle": "Lịch sử phiên bản",
+    "pastCurrent": "Phiên bản hiện tại",
+    "pastHint": "Mở phiên bản cố định trong thẻ mới với cài đặt riêng hoặc tải tệp HTML. Phiên bản hiện tại không thay đổi.",
+    "openPast": "Mở",
+    "savePast": "Tải xuống",
+    "pastAll": "Hiện tất cả phiên bản",
+    "pastLoading": "Đang tải…",
+    "pastEmpty": "Chưa có phiên bản cũ.",
+    "pastUnavailable": "Kiểm tra kết nối rồi mở lại lịch sử phiên bản.",
+    "installApple": "Trong Safari, chạm Chia sẻ → Thêm vào MH chính → Thêm.",
+    "installAndroid": "Trong Chrome, mở trình đơn ⋮, chọn Cài đặt hoặc Thêm vào màn hình chính rồi làm theo hướng dẫn.",
+    "download": "Tải tệp HTML dùng ngoại tuyến",
+    "browserUpdates": "Trình duyệt kiểm tra cập nhật mỗi khi mở.",
+    "updates": "Để cập nhật ứng dụng đã cài, chọn “Kiểm tra và cài đặt bản cập nhật”. Phiên bản mới có hiệu lực vào lần mở tiếp theo.",
+    "downloadHelp": "Lưu phiên bản hiện tại dưới dạng HTML ngoại tuyến. Việc tải xuống không cập nhật ứng dụng đã cài. Hãy tải lại tệp sau khi cập nhật.",
+    "fixedVersion": "Tệp HTML không tự cập nhật ngay cả khi có mạng. Hãy tải lại để dùng phiên bản mới hơn.",
+    "author": "TaiOne nghe gần giống Taiwan, tên tiếng Anh của Đài Loan. Nếu bạn thích những công cụ nhỏ này, hy vọng bạn cũng sẽ yêu Đài Loan thêm một chút.",
+    "moreApps": "Ứng dụng khác của TaiOne ↗",
+    "moreAppsAria": "Ứng dụng khác của TaiOne (mở trong thẻ mới)",
+    "feedback": "Báo lỗi / góp ý / đề xuất ứng dụng",
+    "checkUpdate": "Kiểm tra và cài đặt bản cập nhật",
+    "checking": "Đang kiểm tra…",
+    "latest": "Bạn đang dùng phiên bản mới nhất.",
+    "updated": "Bản cập nhật sẽ có hiệu lực khi mở ứng dụng lần tới.",
+    "updateFailed": "Không thể cập nhật. Hãy kiểm tra kết nối và thử lại.",
+    "summaryTemplate": "Lương Việt Nam ({dir}, Vùng {reg})\nGross: {gross} · Net: {net}\nBảo hiểm (10,5%): −{ins} · Thuế TNCN: −{pit}\nNgười phụ thuộc: {dep} · Chi phí công ty: {emp}"
+  }
+};
+
+function matchLanguage(tag) {
+  if (!tag) return;
+  const [base] = String(tag).toLowerCase().replaceAll('_', '-').split('-');
+  if (Object.hasOwn(messages, base)) return base;
+}
+
+function detectLanguage(preferences, language) {
+  const primary = preferences?.[0] || language;
+  return matchLanguage(primary) || 'en';
+}
+
+if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, detectLanguage };
+</script>
+<script>
+'use strict';
+
+// Vietnam Gross <-> Net Salary engine (2025-2026 statutory rates, VND/month).
+// - Base salary (Luong co so, Decree 73/2024/ND-CP): 2,340,000 VND -> BHXH/BHYT cap = 46,800,000 VND
+// - Regional minimum wages (Decree 74/2024/ND-CP): I: 4.96M, II: 4.41M, III: 3.86M, IV: 3.45M -> BHTN cap = 20x
+// - Employee insurance: BHXH 8%, BHYT 1.5%, BHTN 1% (total 10.5%)
+// - Employer insurance: BHXH 17.5%, BHYT 3%, BHTN 1% (total 21.5%)
+// - Family deductions: 11,000,000 VND personal + 4,400,000 VND per dependent
+// - 7-tier progressive PIT: 5%, 10%, 15%, 20%, 25%, 30%, 35%
+
+const BASE_SALARY = 2340000;
+const BHXH_BHYT_CAP = BASE_SALARY * 20; // 46,800,000 VND
+const PERSONAL_DEDUCTION = 11000000;
+const DEPENDENT_DEDUCTION = 4400000;
+
+const REGIONAL_MIN_WAGE = Object.freeze({
+  1: 4960000,
+  2: 4410000,
+  3: 3860000,
+  4: 3450000
+});
+
+const PIT_BRACKETS = Object.freeze([
+  { tier: 1, limit: 5000000, rate: 0.05 },
+  { tier: 2, limit: 10000000, rate: 0.10 },
+  { tier: 3, limit: 18000000, rate: 0.15 },
+  { tier: 4, limit: 32000000, rate: 0.20 },
+  { tier: 5, limit: 52000000, rate: 0.25 },
+  { tier: 6, limit: 80000000, rate: 0.30 },
+  { tier: 7, limit: Infinity, rate: 0.35 }
+]);
+
+function clampNumber(val, min, max, fallback) {
+  const n = Number(val);
+  if (!Number.isFinite(n)) return fallback;
+  return Math.min(max, Math.max(min, n));
+}
+
+function normalizeConfig(input = {}) {
+  const direction = input.direction === 'net-to-gross' ? 'net-to-gross' : 'gross-to-net';
+  const salary = Math.round(clampNumber(input.salary, 0, 1000000000, 30000000));
+  const dependents = Math.round(clampNumber(input.dependents, 0, 20, 0));
+  const regionNum = Number(input.region);
+  const region = [1, 2, 3, 4].includes(regionNum) ? regionNum : 1;
+  const insBaseMode = input.insBaseMode === 'custom' ? 'custom' : 'full';
+  const customInsBase = Math.round(clampNumber(input.customInsBase, 0, 1000000000, 5500000));
+  return { direction, salary, dependents, region, insBaseMode, customInsBase };
+}
+
+function computePit(taxableIncome) {
+  const ti = Math.max(0, Math.round(Number(taxableIncome) || 0));
+  let prevLimit = 0;
+  let totalTax = 0;
+  const tiers = [];
+
+  for (const b of PIT_BRACKETS) {
+    const span = b.limit === Infinity ? Infinity : b.limit - prevLimit;
+    const taxableSlice = ti > prevLimit ? Math.min(ti - prevLimit, span) : 0;
+    const tax = Math.round(taxableSlice * b.rate);
+    totalTax += tax;
+    tiers.push({
+      tier: b.tier,
+      from: prevLimit,
+      to: b.limit,
+      rate: b.rate,
+      taxableSlice,
+      tax
+    });
+    prevLimit = b.limit;
+  }
+
+  return { taxableIncome: ti, totalTax, tiers };
+}
+
+function grossToNet(grossAmount, options = {}) {
+  const gross = Math.max(0, Math.round(Number(grossAmount) || 0));
+  const region = [1, 2, 3, 4].includes(Number(options.region)) ? Number(options.region) : 1;
+  const dependents = Math.max(0, Math.round(Number(options.dependents) || 0));
+  const insBaseMode = options.insBaseMode === 'custom' ? 'custom' : 'full';
+  const customInsBase = Math.max(0, Math.round(Number(options.customInsBase) || 0));
+
+  const minWage = REGIONAL_MIN_WAGE[region];
+  const bhtnCap = minWage * 20;
+  const rawInsBase = insBaseMode === 'custom' ? Math.min(gross, customInsBase) : gross;
+
+  const bhxhBase = Math.min(rawInsBase, BHXH_BHYT_CAP);
+  const bhytBase = Math.min(rawInsBase, BHXH_BHYT_CAP);
+  const bhtnBase = Math.min(rawInsBase, bhtnCap);
+
+  const bhxh = Math.round(bhxhBase * 0.08);
+  const bhyt = Math.round(bhytBase * 0.015);
+  const bhtn = Math.round(bhtnBase * 0.01);
+  const totalInsurance = bhxh + bhyt + bhtn;
+
+  const preTaxIncome = Math.max(0, gross - totalInsurance);
+  const personalDeduction = PERSONAL_DEDUCTION;
+  const dependentDeduction = dependents * DEPENDENT_DEDUCTION;
+  const totalDeduction = personalDeduction + dependentDeduction;
+  const taxableIncome = Math.max(0, preTaxIncome - totalDeduction);
+
+  const pitResult = computePit(taxableIncome);
+  const pit = pitResult.totalTax;
+  const net = Math.max(0, preTaxIncome - pit);
+
+  // Employer contributions (for employer cost transparency)
+  const empBhxh = Math.round(bhxhBase * 0.175);
+  const empBhyt = Math.round(bhytBase * 0.03);
+  const empBhtn = Math.round(bhtnBase * 0.01);
+  const employerInsurance = empBhxh + empBhyt + empBhtn;
+  const employerTotalCost = gross + employerInsurance;
+
+  return {
+    gross,
+    net,
+    region,
+    minWage,
+    bhxhBhyTCap: BHXH_BHYT_CAP,
+    bhtnCap,
+    insBase: rawInsBase,
+    bhxh,
+    bhyt,
+    bhtn,
+    totalInsurance,
+    preTaxIncome,
+    personalDeduction,
+    dependentDeduction,
+    totalDeduction,
+    taxableIncome,
+    pit,
+    pitTiers: pitResult.tiers,
+    employerBhxh: empBhxh,
+    employerBhyt: empBhyt,
+    employerBhtn: empBhtn,
+    employerInsurance,
+    employerTotalCost,
+    netRatio: gross > 0 ? net / gross : 1
+  };
+}
+
+function netToGross(targetNetAmount, options = {}) {
+  const targetNet = Math.max(0, Math.round(Number(targetNetAmount) || 0));
+  if (targetNet === 0) return grossToNet(0, options);
+
+  let lo = targetNet;
+  let hi = Math.max(targetNet * 2 + 50000000, 100000000);
+  while (grossToNet(hi, options).net < targetNet && hi < 5000000000) {
+    hi *= 2;
+  }
+
+  while (lo < hi) {
+    const mid = Math.floor((lo + hi) / 2);
+    const res = grossToNet(mid, options);
+    if (res.net < targetNet) lo = mid + 1;
+    else hi = mid;
+  }
+
+  // Refine within +-2 VND to match exact integer targetNet when rounding steps occur.
+  let best = grossToNet(lo, options);
+  let bestDiff = Math.abs(best.net - targetNet);
+  for (let candidate = Math.max(0, lo - 2); candidate <= lo + 2; candidate++) {
+    const probe = grossToNet(candidate, options);
+    const diff = Math.abs(probe.net - targetNet);
+    if (diff < bestDiff) {
+      best = probe;
+      bestDiff = diff;
+    }
+  }
+  return best;
+}
+
+function calculateSalary(config) {
+  const cfg = normalizeConfig(config);
+  const breakdown = cfg.direction === 'net-to-gross'
+    ? netToGross(cfg.salary, cfg)
+    : grossToNet(cfg.salary, cfg);
+  return { config: cfg, ...breakdown };
+}
+
+if (typeof module !== 'undefined') {
+  module.exports = {
+    BASE_SALARY,
+    BHXH_BHYT_CAP,
+    PERSONAL_DEDUCTION,
+    DEPENDENT_DEDUCTION,
+    REGIONAL_MIN_WAGE,
+    PIT_BRACKETS,
+    normalizeConfig,
+    computePit,
+    grossToNet,
+    netToGross,
+    calculateSalary
+  };
+}
+</script>
+<script>
+'use strict';
+
+const el = id => document.getElementById(id);
+const storageKey = 'vn-gross-net.language';
+const stateKey = 'vn-gross-net.state.v1';
+const language = el('language');
+const dialog = document.querySelector('dialog');
+const toast = el('toast');
+const toastText = el('toastText');
+const undoBtn = el('undoBtn');
+
+const DEFAULT_STATE = Object.freeze({
+  schemaVersion: 1,
+  direction: 'gross-to-net',
+  salary: 30000000,
+  dependents: 0,
+  region: 1,
+  insBaseMode: 'full',
+  customInsBase: 5500000
+});
+
+let state = loadState();
+let lastUndoSnapshot = null;
+let toastTimer = 0;
+
+function showToast(message, options = {}) {
+  if (!toast || !toastText) return;
+  const durationMs = options.durationMs ?? 1800;
+  clearTimeout(toastTimer);
+  toastText.textContent = String(message ?? '');
+  if (options.canUndo && undoBtn) {
+    undoBtn.hidden = false;
+    toast.classList.add('has-action');
+  } else if (undoBtn) {
+    undoBtn.hidden = true;
+    toast.classList.remove('has-action');
+  }
+  if (typeof toast.showPopover === 'function') {
+    try { if (toast.matches(':popover-open')) toast.hidePopover(); } catch {}
+    try { toast.showPopover(); } catch {}
+  }
+  toast.classList.add('show');
+  toastTimer = setTimeout(() => {
+    toast.classList.remove('show', 'has-action');
+    if (undoBtn) undoBtn.hidden = true;
+    if (typeof toast.hidePopover === 'function') {
+      try { if (toast.matches(':popover-open')) toast.hidePopover(); } catch {}
+    }
+  }, durationMs);
+}
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(stateKey);
+    if (!raw) return normalizeConfig(DEFAULT_STATE);
+    const parsed = JSON.parse(raw);
+    if (!parsed || typeof parsed !== 'object') return normalizeConfig(DEFAULT_STATE);
+    return normalizeConfig(parsed);
+  } catch {
+    return normalizeConfig(DEFAULT_STATE);
+  }
+}
+
+function saveState() {
+  try {
+    localStorage.setItem(stateKey, JSON.stringify({ ...state, schemaVersion: 1 }));
+  } catch {
+    // Ignore storage quota or private mode restrictions cleanly.
+  }
+}
+
+let choice = matchLanguage(new URLSearchParams(location.search).get('lang'));
+try { choice ||= matchLanguage(localStorage.getItem(storageKey)); } catch {}
+el('version').textContent = RELEASE;
+language.add(new Option('', 'auto'));
+for (const [code, text] of Object.entries(messages)) language.add(new Option(text.name, code));
+
+function currentLang() {
+  return choice || detectLanguage(navigator.languages, navigator.language);
+}
+
+function formatVnd(amount) {
+  return Math.round(amount).toLocaleString('en-US') + ' ₫';
+}
+
+function formatNegVnd(amount) {
+  const val = Math.round(amount);
+  return val > 0 ? '−' + val.toLocaleString('en-US') + ' ₫' : '0 ₫';
+}
+
+function formatMillion(amount) {
+  const m = amount / 1000000;
+  return Number.isInteger(m) ? String(m) : m.toFixed(1);
+}
+
+function renderBoldText(node, text) {
+  const parts = String(text ?? '').split(/\*\*([^*]+)\*\*/g);
+  const frag = document.createDocumentFragment();
+  for (let i = 0; i < parts.length; i++) {
+    if (!parts[i]) continue;
+    if (i % 2 === 1) {
+      const strong = document.createElement('strong');
+      strong.textContent = parts[i];
+      frag.append(strong);
+    } else {
+      frag.append(document.createTextNode(parts[i]));
+    }
+  }
+  node.replaceChildren(frag);
+}
+
+function translate() {
+  const code = currentLang();
+  const t = messages[code];
+  document.documentElement.lang = code;
+  document.documentElement.dir = 'ltr';
+  document.title = t.appTitle;
+  el('appTitle').textContent = t.appTitle;
+  language.options[0].textContent = t.auto;
+  language.value = choice || 'auto';
+  for (const id of ['language', 'help', 'close']) {
+    const node = el(id);
+    if (node) node.setAttribute('aria-label', t[id]);
+  }
+  for (const node of document.querySelectorAll('[data-text]')) {
+    const key = node.dataset.text;
+    if (!Object.hasOwn(t, key)) continue;
+    if (node.dataset.bold === 'true') renderBoldText(node, t[key]);
+    else node.textContent = t[key];
+  }
+  const more = el('moreApps');
+  if (more && t.moreAppsAria) more.setAttribute('aria-label', t.moreAppsAria);
+  const fb = el('feedback');
+  if (fb) {
+    const ver = typeof RELEASE === 'string' ? RELEASE : '';
+    const params = new URLSearchParams({ app: 'vn-gross-net', v: ver, lang: code });
+    fb.setAttribute('href', 'https://peterkuo.github.io/webApps/feedback/?' + params.toString());
+  }
+  render();
+}
+
+language.onchange = () => {
+  choice = matchLanguage(language.value);
+  try {
+    if (choice) localStorage.setItem(storageKey, choice);
+    else localStorage.removeItem(storageKey);
+  } catch {}
+  if (location.protocol !== 'file:') {
+    const url = new URL(location.href);
+    url.searchParams.delete('lang');
+    history.replaceState(null, '', url);
+  }
+  translate();
+};
+
+window.addEventListener('languagechange', () => { if (!choice) translate(); });
+el('help').onclick = () => dialog.showModal();
+
+function svgEl(tag, attrs = {}) {
+  const node = document.createElementNS('http://www.w3.org/2000/svg', tag);
+  for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, String(v));
+  return node;
+}
+
+function renderCompositionBar(res) {
+  const svg = el('compSvg');
+  if (!svg) return;
+  const W = 600;
+  const H = 18;
+  const total = res.gross > 0 ? res.gross : 1;
+  const netW = res.gross > 0 ? (res.net / total) * W : W;
+  const insW = res.gross > 0 ? (res.totalInsurance / total) * W : 0;
+  const pitW = Math.max(0, W - netW - insW);
+
+  const nodes = [
+    svgEl('rect', { x: 0, y: 0, width: netW.toFixed(1), height: H, fill: '#2f5746' }),
+    svgEl('rect', { x: netW.toFixed(1), y: 0, width: insW.toFixed(1), height: H, fill: '#c88a2e' }),
+    svgEl('rect', { x: (netW + insW).toFixed(1), y: 0, width: pitW.toFixed(1), height: H, fill: '#a63429' })
+  ];
+  svg.replaceChildren(...nodes);
+}
+
+function formatBracketRange(tier) {
+  const toM = v => (v / 1000000) + 'M';
+  if (tier.to === Infinity) return '> ' + toM(tier.from);
+  if (tier.from === 0) return '0 – ' + toM(tier.to);
+  return toM(tier.from) + ' – ' + toM(tier.to);
+}
+
+function render() {
+  const code = currentLang();
+  const t = messages[code];
+  const res = calculateSalary(state);
+  state = res.config;
+
+  const isNetToGross = state.direction === 'net-to-gross';
+  const totalDed = res.totalInsurance + res.pit;
+  const pct = res.gross > 0 ? (res.netRatio * 100).toFixed(1) : '100.0';
+
+  el('effRatePill').textContent = t.effRateText.replace('{pct}', pct);
+  el('heroLabel').textContent = isNetToGross ? t.heroLabelGross : t.heroLabelNet;
+  el('heroValue').textContent = formatVnd(isNetToGross ? res.gross : res.net);
+  el('heroSub').textContent = (isNetToGross ? t.heroSubNetToGross : t.heroSubGrossToNet)
+    .replace('{gross}', formatVnd(res.gross))
+    .replace('{net}', formatVnd(res.net))
+    .replace('{ded}', formatVnd(totalDed));
+
+  el('salaryLabel').textContent = isNetToGross ? t.salaryLabelNet : t.salaryLabelGross;
+
+  for (const btn of document.querySelectorAll('[data-dir]')) {
+    btn.setAttribute('aria-pressed', String(btn.dataset.dir === state.direction));
+  }
+  for (const btn of document.querySelectorAll('[data-preset]')) {
+    btn.setAttribute('aria-pressed', String(Number(btn.dataset.preset) === state.salary));
+  }
+  for (const btn of document.querySelectorAll('[data-region-tier]')) {
+    btn.setAttribute('aria-pressed', String(Number(btn.dataset.regionTier) === state.region));
+  }
+  for (const btn of document.querySelectorAll('[data-ins-base]')) {
+    btn.setAttribute('aria-pressed', String(btn.dataset.insBase === state.insBaseMode));
+  }
+
+  const salaryInput = el('salary');
+  if (document.activeElement !== salaryInput) salaryInput.value = String(state.salary);
+  el('salaryEquiv').textContent = t.millionUnit.replace('{m}', formatMillion(state.salary));
+
+  const depInput = el('dependents');
+  if (document.activeElement !== depInput) depInput.value = String(state.dependents);
+  el('depEquiv').textContent = t.depEquiv
+    .replace('{n}', String(state.dependents))
+    .replace('{amt}', formatVnd(res.dependentDeduction));
+
+  const customRow = el('customInsRow');
+  customRow.hidden = state.insBaseMode !== 'custom';
+  const customInput = el('customIns');
+  if (document.activeElement !== customInput) customInput.value = String(state.customInsBase);
+
+  // Breakdown rows
+  el('rowGross').textContent = formatVnd(res.gross);
+  el('rowBhxh').textContent = formatNegVnd(res.bhxh);
+  el('rowBhyt').textContent = formatNegVnd(res.bhyt);
+  el('rowBhtn').textContent = formatNegVnd(res.bhtn);
+  el('bhxhCapNote').hidden = res.insBase <= res.bhxhBhyTCap;
+  el('bhytCapNote').hidden = res.insBase <= res.bhxhBhyTCap;
+  el('bhtnCapNote').hidden = res.insBase <= res.bhtnCap;
+
+  el('rowInsTotal').textContent = formatNegVnd(res.totalInsurance);
+  el('rowPreTax').textContent = formatVnd(res.preTaxIncome);
+  el('rowPersonalDed').textContent = formatNegVnd(res.personalDeduction);
+  el('rowDepDed').textContent = formatNegVnd(res.dependentDeduction);
+  el('rowTaxable').textContent = formatVnd(res.taxableIncome);
+  el('rowPit').textContent = formatNegVnd(res.pit);
+  el('rowNet').textContent = formatVnd(res.net);
+
+  // 7-tier PIT table
+  const tbody = el('pitTbody');
+  const rowsFrag = document.createDocumentFragment();
+  for (const tier of res.pitTiers) {
+    const tr = document.createElement('tr');
+    if (tier.taxableSlice > 0) tr.className = 'is-active';
+    const tdRange = document.createElement('td');
+    tdRange.textContent = formatBracketRange(tier);
+    const tdRate = document.createElement('td');
+    tdRate.textContent = Math.round(tier.rate * 100) + '%';
+    const tdSlice = document.createElement('td');
+    tdSlice.textContent = formatVnd(tier.taxableSlice);
+    const tdTax = document.createElement('td');
+    tdTax.textContent = formatVnd(tier.tax);
+    tr.append(tdRange, tdRate, tdSlice, tdTax);
+    rowsFrag.append(tr);
+  }
+  tbody.replaceChildren(rowsFrag);
+
+  // Employer cost strip
+  el('empGross').textContent = formatVnd(res.gross);
+  el('empIns').textContent = formatVnd(res.employerInsurance);
+  el('empTotal').textContent = formatVnd(res.employerTotalCost);
+
+  renderCompositionBar(res);
+}
+
+// Event wiring
+for (const btn of document.querySelectorAll('[data-dir]')) {
+  btn.onclick = () => {
+    state = normalizeConfig({ ...state, direction: btn.dataset.dir });
+    saveState();
+    render();
+  };
+}
+
+for (const btn of document.querySelectorAll('[data-preset]')) {
+  btn.onclick = () => {
+    state = normalizeConfig({ ...state, salary: Number(btn.dataset.preset) });
+    saveState();
+    render();
+  };
+}
+
+for (const btn of document.querySelectorAll('[data-region-tier]')) {
+  btn.onclick = () => {
+    state = normalizeConfig({ ...state, region: Number(btn.dataset.regionTier) });
+    saveState();
+    render();
+  };
+}
+
+for (const btn of document.querySelectorAll('[data-ins-base]')) {
+  btn.onclick = () => {
+    state = normalizeConfig({ ...state, insBaseMode: btn.dataset.insBase });
+    saveState();
+    render();
+  };
+}
+
+function updateSalary(next) {
+  state = normalizeConfig({ ...state, salary: next });
+  saveState();
+  render();
+}
+
+el('salaryDown').onclick = () => updateSalary(Math.max(0, state.salary - 1000000));
+el('salaryUp').onclick = () => updateSalary(state.salary + 1000000);
+el('salary').oninput = () => {
+  const v = Number(el('salary').value);
+  if (Number.isFinite(v) && v >= 0) updateSalary(v);
+};
+el('salary').onblur = () => { el('salary').value = String(state.salary); };
+
+function updateDependents(next) {
+  state = normalizeConfig({ ...state, dependents: next });
+  saveState();
+  render();
+}
+
+el('dependentsDown').onclick = () => updateDependents(Math.max(0, state.dependents - 1));
+el('dependentsUp').onclick = () => updateDependents(Math.min(20, state.dependents + 1));
+el('dependents').oninput = () => {
+  const v = Number(el('dependents').value);
+  if (Number.isFinite(v) && v >= 0) updateDependents(v);
+};
+el('dependents').onblur = () => { el('dependents').value = String(state.dependents); };
+
+function updateCustomIns(next) {
+  state = normalizeConfig({ ...state, customInsBase: next });
+  saveState();
+  render();
+}
+
+el('customInsDown').onclick = () => updateCustomIns(Math.max(0, state.customInsBase - 500000));
+el('customInsUp').onclick = () => updateCustomIns(state.customInsBase + 500000);
+el('customIns').oninput = () => {
+  const v = Number(el('customIns').value);
+  if (Number.isFinite(v) && v >= 0) updateCustomIns(v);
+};
+el('customIns').onblur = () => { el('customIns').value = String(state.customInsBase); };
+
+el('shareBtn').onclick = async () => {
+  const code = currentLang();
+  const t = messages[code];
+  const res = calculateSalary(state);
+  const romans = { 1: 'I', 2: 'II', 3: 'III', 4: 'IV' };
+  const text = t.summaryTemplate
+    .replace('{dir}', state.direction === 'net-to-gross' ? t.dirNetToGross : t.dirGrossToNet)
+    .replace('{reg}', romans[state.region])
+    .replace('{gross}', formatVnd(res.gross))
+    .replace('{net}', formatVnd(res.net))
+    .replace('{ins}', formatVnd(res.totalInsurance))
+    .replace('{pit}', formatVnd(res.pit))
+    .replace('{dep}', String(state.dependents))
+    .replace('{emp}', formatVnd(res.employerTotalCost));
+
+  if (navigator.share && typeof navigator.share === 'function') {
+    try {
+      await navigator.share({ title: t.shareTitle, text });
+      return;
+    } catch (err) {
+      if (err?.name === 'AbortError') return;
+    }
+  }
+  try {
+    if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+      await navigator.clipboard.writeText(text);
+      showToast(t.copied);
+    } else {
+      showToast(t.shareFailed);
+    }
+  } catch {
+    showToast(t.shareFailed);
+  }
+};
+
+el('resetBtn').onclick = () => {
+  lastUndoSnapshot = { ...state };
+  state = normalizeConfig(DEFAULT_STATE);
+  saveState();
+  render();
+  showToast(messages[currentLang()].resetDone, { durationMs: 4200, canUndo: true });
+};
+
+undoBtn.onclick = () => {
+  if (!lastUndoSnapshot) return;
+  state = normalizeConfig(lastUndoSnapshot);
+  lastUndoSnapshot = null;
+  saveState();
+  render();
+  clearTimeout(toastTimer);
+  toast.classList.remove('show', 'has-action');
+  undoBtn.hidden = true;
+  if (typeof toast.hidePopover === 'function') {
+    try { if (toast.matches(':popover-open')) toast.hidePopover(); } catch {}
+  }
+};
+
+// Global keyboard shortcut '?' to open Help when not typing in an input
+document.addEventListener('keydown', event => {
+  if (event.key === '?' && !event.ctrlKey && !event.metaKey && !event.altKey) {
+    const tag = document.activeElement?.tagName;
+    if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+    if (!dialog.open) {
+      event.preventDefault();
+      dialog.showModal();
+    }
+  }
+});
+
+// Global error boundary fallback
+window.addEventListener('error', () => {
+  showToast('Unexpected error. Use Reset if display looks wrong.', { durationMs: 3000 });
+});
+window.addEventListener('unhandledrejection', () => {
+  showToast('Unexpected error. Use Reset if display looks wrong.', { durationMs: 3000 });
+});
+
+translate();
+</script>
+</body>
+</html>

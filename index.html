@@ -1,0 +1,285 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="author" content="TaiOne">
+  <meta name="theme-color" content="#f5f3ec">
+  <meta name="description" content="Vietnam Gross to Net Salary calculator — instant offline breakdown of BHXH 8%, BHYT 1.5%, BHTN 1% with statutory &amp; regional caps, family deductions (11M + 4.4M), and 7-tier PIT (5%–35%).">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="VN Gross to Net Salary">
+  <meta property="og:description" content="Calculate Vietnam Gross ↔ Net salary offline with 2025–2026 statutory BHXH/BHYT/BHTN caps, family deductions, and 7-tier PIT.">
+  <title>VN Gross to Net Salary</title>
+  <!-- web:head -->
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icons/app-192.png">
+  <link rel="apple-touch-icon" href="./icons/app-180.png">
+  <link rel="stylesheet" href="./style.css">
+  <script defer src="./version.js"></script>
+  <script defer src="./locales.js"></script>
+  <script defer src="./calc.js"></script>
+  <script defer src="./app.js"></script>
+  <script defer src="./site.js"></script>
+  <script defer src="./download.js"></script>
+  <script defer src="./versions.js"></script>
+  <!-- /web:head -->
+</head>
+<body>
+  <main>
+    <header class="topbar">
+      <div class="brand">
+        <div class="title-row">
+          <strong id="appTitle">VN Gross to Net Salary</strong>
+          <span class="region-badge" data-text="regionBadge">VN Only</span>
+        </div>
+        <span class="ver-wrap" dir="ltr">
+          <small id="version"></small>
+          <small class="beta-tag">· Beta</small>
+          <small class="byline">by TaiOne</small>
+        </span>
+      </div>
+      <div class="top-actions">
+        <select id="language" aria-label="Language"></select>
+        <button id="help" type="button" aria-label="Help" aria-haspopup="dialog">?</button>
+      </div>
+    </header>
+
+    <section class="card hero-card" aria-live="polite">
+      <div class="hero-head">
+        <div class="dir-switch" role="group" aria-label="Conversion direction">
+          <button type="button" class="pill-dir" data-dir="gross-to-net" data-text="dirGrossToNet">Gross → Net</button>
+          <button type="button" class="pill-dir" data-dir="net-to-gross" data-text="dirNetToGross">Net → Gross</button>
+        </div>
+        <span id="effRatePill" class="status-pill">Take-home 84.1%</span>
+      </div>
+      <div class="hero-body">
+        <span id="heroLabel" class="label">Estimated Net Salary</span>
+        <output id="heroValue" dir="ltr">25,222,500 ₫</output>
+        <span id="heroSub" class="sub-metric num" dir="ltr"></span>
+      </div>
+      <div class="comp-wrap">
+        <svg id="compSvg" viewBox="0 0 600 18" role="img" aria-label="Salary composition bar"></svg>
+        <div class="legend" dir="ltr">
+          <span class="leg-item"><i class="swatch swatch-net"></i><span data-text="legendNet">Net</span></span>
+          <span class="leg-item"><i class="swatch swatch-ins"></i><span data-text="legendIns">Insurance</span></span>
+          <span class="leg-item"><i class="swatch swatch-pit"></i><span data-text="legendPit">PIT Tax</span></span>
+        </div>
+      </div>
+    </section>
+
+    <section class="card controls-card">
+      <div class="field">
+        <label id="salaryLabel" for="salary" class="label">Monthly Gross Salary (VND)</label>
+        <div class="stepper">
+          <button id="salaryDown" type="button" aria-label="-1,000,000 VND">−1M</button>
+          <input id="salary" type="number" inputmode="numeric" min="0" max="1000000000" step="500000" value="30000000">
+          <button id="salaryUp" type="button" aria-label="+1,000,000 VND">+1M</button>
+        </div>
+        <div class="preset-row" role="group" aria-label="Quick salary presets">
+          <button type="button" class="pill-sm" data-preset="15000000">15M</button>
+          <button type="button" class="pill-sm" data-preset="20000000">20M</button>
+          <button type="button" class="pill-sm" data-preset="30000000">30M</button>
+          <button type="button" class="pill-sm" data-preset="50000000">50M</button>
+          <button type="button" class="pill-sm" data-preset="80000000">80M</button>
+          <button type="button" class="pill-sm" data-preset="100000000">100M</button>
+        </div>
+        <small id="salaryEquiv" class="muted num"></small>
+      </div>
+
+      <div class="two-col">
+        <div class="field">
+          <label for="dependents" class="label" data-text="dependentsLabel">Dependents</label>
+          <div class="stepper">
+            <button id="dependentsDown" type="button" aria-label="-1">−</button>
+            <input id="dependents" type="number" inputmode="numeric" min="0" max="20" step="1" value="0">
+            <button id="dependentsUp" type="button" aria-label="+1">+</button>
+          </div>
+          <small id="depEquiv" class="muted num"></small>
+        </div>
+
+        <div class="field">
+          <span class="label" data-text="regionLabel">Minimum wage region</span>
+          <div class="region-grid" role="group">
+            <button type="button" class="seg-btn" data-region-tier="1">
+              <strong data-text="region1">Region I</strong>
+              <small dir="ltr">4.96M</small>
+            </button>
+            <button type="button" class="seg-btn" data-region-tier="2">
+              <strong data-text="region2">Region II</strong>
+              <small dir="ltr">4.41M</small>
+            </button>
+            <button type="button" class="seg-btn" data-region-tier="3">
+              <strong data-text="region3">Region III</strong>
+              <small dir="ltr">3.86M</small>
+            </button>
+            <button type="button" class="seg-btn" data-region-tier="4">
+              <strong data-text="region4">Region IV</strong>
+              <small dir="ltr">3.45M</small>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="field">
+        <span class="label" data-text="insBaseLabel">Insurance contribution base</span>
+        <div class="mode-row" role="group">
+          <button type="button" class="mode-btn" data-ins-base="full" data-text="insFull">Full official salary</button>
+          <button type="button" class="mode-btn" data-ins-base="custom" data-text="insCustom">Custom insurance salary</button>
+        </div>
+        <div id="customInsRow" class="stepper custom-ins-row" hidden>
+          <button id="customInsDown" type="button" aria-label="-500,000 VND">−500k</button>
+          <input id="customIns" type="number" inputmode="numeric" min="0" max="1000000000" step="100000" value="5500000" aria-label="Insurance salary">
+          <button id="customInsUp" type="button" aria-label="+500,000 VND">+500k</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="card breakdown-card">
+      <h2 class="section-title" data-text="bdHeading">Statutory Breakdown</h2>
+      <dl class="bd-list">
+        <div class="bd-row bd-strong">
+          <dt data-text="rowGross">Gross salary</dt>
+          <dd id="rowGross" class="num" dir="ltr">0 ₫</dd>
+        </div>
+        <div class="bd-row">
+          <dt><span data-text="rowBhxh">Social insurance (BHXH 8%)</span> <small id="bhxhCapNote" class="cap-tag" hidden data-text="cappedTag">capped</small></dt>
+          <dd id="rowBhxh" class="num" dir="ltr">0 ₫</dd>
+        </div>
+        <div class="bd-row">
+          <dt><span data-text="rowBhyt">Health insurance (BHYT 1.5%)</span> <small id="bhytCapNote" class="cap-tag" hidden data-text="cappedTag">capped</small></dt>
+          <dd id="rowBhyt" class="num" dir="ltr">0 ₫</dd>
+        </div>
+        <div class="bd-row">
+          <dt><span data-text="rowBhtn">Unemployment insurance (BHTN 1%)</span> <small id="bhtnCapNote" class="cap-tag" hidden data-text="cappedTag">capped</small></dt>
+          <dd id="rowBhtn" class="num" dir="ltr">0 ₫</dd>
+        </div>
+        <div class="bd-row bd-sub">
+          <dt data-text="rowInsTotal">Total employee insurance (10.5%)</dt>
+          <dd id="rowInsTotal" class="num" dir="ltr">0 ₫</dd>
+        </div>
+        <div class="bd-row">
+          <dt data-text="rowPreTax">Income before tax</dt>
+          <dd id="rowPreTax" class="num" dir="ltr">0 ₫</dd>
+        </div>
+        <div class="bd-row">
+          <dt data-text="rowPersonalDed">Personal deduction</dt>
+          <dd id="rowPersonalDed" class="num" dir="ltr">−11,000,000 ₫</dd>
+        </div>
+        <div class="bd-row">
+          <dt data-text="rowDepDed">Dependent deduction</dt>
+          <dd id="rowDepDed" class="num" dir="ltr">0 ₫</dd>
+        </div>
+        <div class="bd-row">
+          <dt data-text="rowTaxable">Taxable income</dt>
+          <dd id="rowTaxable" class="num" dir="ltr">0 ₫</dd>
+        </div>
+        <div class="bd-row">
+          <dt data-text="rowPit">Personal income tax (PIT)</dt>
+          <dd id="rowPit" class="num danger-text" dir="ltr">0 ₫</dd>
+        </div>
+        <div class="bd-row bd-final">
+          <dt data-text="rowNet">Net take-home salary</dt>
+          <dd id="rowNet" class="num accent-text" dir="ltr">0 ₫</dd>
+        </div>
+      </dl>
+
+      <details id="pitDetails" class="pit-details">
+        <summary data-text="pitDetailsTitle">7-tier progressive PIT details</summary>
+        <table class="pit-table">
+          <thead>
+            <tr>
+              <th data-text="pitColTier">Bracket</th>
+              <th data-text="pitColRate">Rate</th>
+              <th data-text="pitColTaxable">Taxable</th>
+              <th data-text="pitColTax">Tax</th>
+            </tr>
+          </thead>
+          <tbody id="pitTbody"></tbody>
+        </table>
+      </details>
+
+      <div class="emp-strip">
+        <span class="label" data-text="empHeading">Employer Cost (Est.)</span>
+        <div class="emp-grid">
+          <div class="emp-cell">
+            <span data-text="empGross">Gross salary</span>
+            <strong id="empGross" class="num" dir="ltr">0 ₫</strong>
+          </div>
+          <div class="emp-cell">
+            <span data-text="empIns">Employer ins. (21.5%)</span>
+            <strong id="empIns" class="num" dir="ltr">0 ₫</strong>
+          </div>
+          <div class="emp-cell">
+            <span data-text="empTotal">Total employer cost</span>
+            <strong id="empTotal" class="num" dir="ltr">0 ₫</strong>
+          </div>
+        </div>
+      </div>
+
+      <div class="action-row">
+        <button id="shareBtn" type="button" class="btn-primary">
+          <svg class="btn-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>
+          <span data-text="shareBtn">Share summary</span>
+        </button>
+        <button id="resetBtn" type="button" class="btn-ghost" data-text="resetBtn">Reset</button>
+      </div>
+      <p id="disclaimerShort" class="disclaimer" data-text="disclaimerShort"></p>
+    </section>
+  </main>
+
+  <dialog aria-labelledby="guide">
+    <form method="dialog">
+      <h2 id="guide" data-text="help">Help &amp; Rules</h2>
+      <button id="close" aria-label="Close">×</button>
+    </form>
+
+    <section class="help-section">
+      <h3 data-text="rulesHeading">Vietnam Statutory Rates (2025–2026)</h3>
+      <p data-text="rulesInsurance" data-bold="true"></p>
+      <p data-text="rulesPit" data-bold="true"></p>
+      <p data-text="rulesEmployer" data-bold="true"></p>
+    </section>
+
+    <section class="help-section">
+      <h3 data-text="regionHeading">Applicable Region &amp; Disclaimer</h3>
+      <p data-text="regionNotice"></p>
+    </section>
+
+    <!-- web:install -->
+    <button id="update" type="button" data-text="checkUpdate" hidden>Check for updates and install</button>
+    <p data-text="browserUpdates"></p>
+    <span id="updateStatus" role="status"></span>
+    <a id="offline" href="./offline.html" download="vn-gross-net.html">
+      <span data-text="download">Download offline HTML</span> <small dir="ltr">Ctrl+S · ⌘S</small>
+    </a>
+    <p data-text="downloadHelp"></p>
+    <details id="versions">
+      <summary data-text="pastTitle">Version history</summary>
+      <div class="current-version"><span data-text="pastCurrent">Current version</span> <bdi id="activeVersion" dir="ltr"></bdi></div>
+      <p data-text="pastHint"></p>
+      <p id="versionNotice" role="status" hidden></p>
+      <ul id="pastVersions"></ul>
+      <button id="allVersions" type="button" data-text="pastAll" hidden>Show all versions</button>
+    </details>
+    <h3>iPhone / iPad</h3>
+    <p data-text="installApple"></p>
+    <h3>Android</h3>
+    <p data-text="installAndroid"></p>
+    <!-- /web:install -->
+
+    <footer>
+      <p data-text="author"></p>
+      <div class="footer-links">
+        <a id="moreApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="moreApps">More apps by TaiOne ↗</a>
+        <a id="feedback" href="https://peterkuo.github.io/webApps/feedback/?app=vn-gross-net&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedback">Report issue / suggestion / wish</a>
+        <a href="./LICENSE" dir="ltr">© 2026 TaiOne · MIT License</a>
+      </div>
+    </footer>
+  </dialog>
+
+  <div id="toast" popover="manual" role="status" aria-live="polite">
+    <span id="toastText"></span>
+    <button id="undoBtn" type="button" hidden data-text="undo">Undo</button>
+  </div>
+</body>
+</html>
