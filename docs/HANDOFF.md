@@ -47,3 +47,11 @@ node C:\projects\webApp\webapp-kit\tools\stability-smoke.mjs vn-gross-net
 ## 已知限制與下一步
 - 雇主端未自動計入選填 2% 工會費（Kinh phí công đoàn），已於「？」說明頁明確註記。
 - 待轉正（移除 `Beta`）前可補齊 5 角色黑盒假人驗貨（Persona QA）、全 18 語系 UI 翻譯評估與實機 Safari / Chrome 安裝測試。
+
+## GitHub 發布紀錄（GH 發布員）
+- **發布時間**：2026-12-27T02:54:01.109Z
+- **GitHub 儲存庫**：https://github.com/peterkuo/vn-gross-net（Public，分支 `main`）
+- **Pages 來源**：`main` 根目錄（`/`）
+- **正式網址**：https://peterkuo.github.io/vn-gross-net/
+- **發布版號**：v001
+- **公關佇列**：已透過 `publish-app.mjs vn-gross-net --sync --queue` 投遞至 `webApps` 待合批收錄。
