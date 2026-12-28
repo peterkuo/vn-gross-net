@@ -1,14 +1,14 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-region="VN">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="author" content="TaiOne">
   <meta name="theme-color" content="#f5f3ec">
-  <meta name="description" content="Vietnam Gross to Net Salary calculator — instant offline breakdown of BHXH 8%, BHYT 1.5%, BHTN 1% with statutory &amp; regional caps, family deductions (11M + 4.4M), and 7-tier PIT (5%–35%).">
+  <meta name="description" content="Vietnam Gross to Net Salary calculator — instant offline breakdown of BHXH 8%, BHYT 1.5%, BHTN 1% with statutory &amp; regional caps, family deductions, and progressive PIT (5%–35%).">
   <meta property="og:type" content="website">
   <meta property="og:title" content="VN Gross to Net Salary">
-  <meta property="og:description" content="Calculate Vietnam Gross ↔ Net salary offline with 2025–2026 statutory BHXH/BHYT/BHTN caps, family deductions, and 7-tier PIT.">
+  <meta property="og:description" content="Calculate Vietnam Gross ↔ Net salary offline with 2025–2026 statutory BHXH/BHYT/BHTN caps, family deductions, and progressive PIT.">
   <title>VN Gross to Net Salary</title>
   <!-- web:head -->
   <link rel="manifest" href="./manifest.webmanifest">
@@ -39,24 +39,35 @@
         </span>
       </div>
       <div class="top-actions">
-        <select id="language" aria-label="Language"></select>
         <button id="help" type="button" aria-label="Help" aria-haspopup="dialog">?</button>
       </div>
     </header>
 
     <section class="card hero-card" aria-live="polite">
+      <div class="period-line">
+        <label for="period" data-text="period">Salary period</label>
+        <select id="period">
+          <option value="2025">2025</option>
+          <option value="2026H1">01–06/2026</option>
+          <option value="2026H2" selected>07–12/2026</option>
+        </select>
+      </div>
+      <span id="expiry" data-text="expiry" hidden></span>
+      <span id="legacy" data-text="legacy" hidden></span>
+      <span id="saveError" data-text="saveError" role="status" hidden></span>
       <div class="hero-head">
         <div class="dir-switch" role="group" aria-label="Conversion direction">
           <button type="button" class="pill-dir" data-dir="gross-to-net" data-text="dirGrossToNet">Gross → Net</button>
           <button type="button" class="pill-dir" data-dir="net-to-gross" data-text="dirNetToGross">Net → Gross</button>
         </div>
-        <span id="effRatePill" class="status-pill">Take-home 84.1%</span>
+        <span id="effRatePill" class="status-pill">Take-home 87.4%</span>
       </div>
       <div class="hero-body">
         <span id="heroLabel" class="label">Estimated Net Salary</span>
-        <output id="heroValue" dir="ltr">25,222,500 ₫</output>
+        <output id="heroValue" dir="ltr">26,215,000 ₫</output>
         <span id="heroSub" class="sub-metric num" dir="ltr"></span>
       </div>
+      <span id="problem" role="alert" hidden></span>
       <div class="comp-wrap">
         <svg id="compSvg" viewBox="0 0 600 18" role="img" aria-label="Salary composition bar"></svg>
         <div class="legend" dir="ltr">
@@ -72,7 +83,7 @@
         <label id="salaryLabel" for="salary" class="label">Monthly Gross Salary (VND)</label>
         <div class="stepper">
           <button id="salaryDown" type="button" aria-label="-1,000,000 VND">−1M</button>
-          <input id="salary" type="number" inputmode="numeric" min="0" max="1000000000" step="500000" value="30000000">
+          <input id="salary" type="text" inputmode="numeric" pattern="[0-9]+" autocomplete="off" size="1" required value="30000000">
           <button id="salaryUp" type="button" aria-label="+1,000,000 VND">+1M</button>
         </div>
         <div class="preset-row" role="group" aria-label="Quick salary presets">
@@ -91,7 +102,7 @@
           <label for="dependents" class="label" data-text="dependentsLabel">Dependents</label>
           <div class="stepper">
             <button id="dependentsDown" type="button" aria-label="-1">−</button>
-            <input id="dependents" type="number" inputmode="numeric" min="0" max="20" step="1" value="0">
+            <input id="dependents" type="text" inputmode="numeric" pattern="[0-9]+" autocomplete="off" size="1" required value="0">
             <button id="dependentsUp" type="button" aria-label="+1">+</button>
           </div>
           <small id="depEquiv" class="muted num"></small>
@@ -102,19 +113,19 @@
           <div class="region-grid" role="group">
             <button type="button" class="seg-btn" data-region-tier="1">
               <strong data-text="region1">Region I</strong>
-              <small dir="ltr">4.96M</small>
+              <small dir="ltr">5.31M</small>
             </button>
             <button type="button" class="seg-btn" data-region-tier="2">
               <strong data-text="region2">Region II</strong>
-              <small dir="ltr">4.41M</small>
+              <small dir="ltr">4.73M</small>
             </button>
             <button type="button" class="seg-btn" data-region-tier="3">
               <strong data-text="region3">Region III</strong>
-              <small dir="ltr">3.86M</small>
+              <small dir="ltr">4.14M</small>
             </button>
             <button type="button" class="seg-btn" data-region-tier="4">
               <strong data-text="region4">Region IV</strong>
-              <small dir="ltr">3.45M</small>
+              <small dir="ltr">3.70M</small>
             </button>
           </div>
         </div>
@@ -128,7 +139,7 @@
         </div>
         <div id="customInsRow" class="stepper custom-ins-row" hidden>
           <button id="customInsDown" type="button" aria-label="-500,000 VND">−500k</button>
-          <input id="customIns" type="number" inputmode="numeric" min="0" max="1000000000" step="100000" value="5500000" aria-label="Insurance salary">
+          <input id="customIns" type="text" inputmode="numeric" pattern="[0-9]+" autocomplete="off" size="1" required value="5500000" aria-label="Insurance salary">
           <button id="customInsUp" type="button" aria-label="+500,000 VND">+500k</button>
         </div>
       </div>
@@ -163,7 +174,7 @@
         </div>
         <div class="bd-row">
           <dt data-text="rowPersonalDed">Personal deduction</dt>
-          <dd id="rowPersonalDed" class="num" dir="ltr">−11,000,000 ₫</dd>
+          <dd id="rowPersonalDed" class="num" dir="ltr">−15,500,000 ₫</dd>
         </div>
         <div class="bd-row">
           <dt data-text="rowDepDed">Dependent deduction</dt>
@@ -184,7 +195,7 @@
       </dl>
 
       <details id="pitDetails" class="pit-details">
-        <summary data-text="pitDetailsTitle">7-tier progressive PIT details</summary>
+        <summary data-text="pitDetailsTitle">Progressive PIT details</summary>
         <table class="pit-table">
           <thead>
             <tr>
@@ -232,12 +243,16 @@
       <h2 id="guide" data-text="help">Help &amp; Rules</h2>
       <button id="close" aria-label="Close">×</button>
     </form>
+    <label><span data-text="language">Language</span> <select id="language" aria-label="Language"></select></label>
 
     <section class="help-section">
       <h3 data-text="rulesHeading">Vietnam Statutory Rates (2025–2026)</h3>
       <p data-text="rulesInsurance" data-bold="true"></p>
       <p data-text="rulesPit" data-bold="true"></p>
       <p data-text="rulesEmployer" data-bold="true"></p>
+      <p>2025 · NĐ 73, 74/2024/NĐ-CP · NQ 954/2020/UBTVQH14<br>
+        2026 · 112/VBHN-VPQH · NQ 110/2025/UBTVQH15 · NĐ 293/2025/NĐ-CP · NĐ 161/2026/NĐ-CP</p>
+      <p data-text="disclaimerShort"></p>
     </section>
 
     <section class="help-section">

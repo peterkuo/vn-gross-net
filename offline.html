@@ -1,14 +1,14 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-region="VN">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="author" content="TaiOne">
   <meta name="theme-color" content="#f5f3ec">
-  <meta name="description" content="Vietnam Gross to Net Salary calculator — instant offline breakdown of BHXH 8%, BHYT 1.5%, BHTN 1% with statutory &amp; regional caps, family deductions (11M + 4.4M), and 7-tier PIT (5%–35%).">
+  <meta name="description" content="Vietnam Gross to Net Salary calculator — instant offline breakdown of BHXH 8%, BHYT 1.5%, BHTN 1% with statutory &amp; regional caps, family deductions, and progressive PIT (5%–35%).">
   <meta property="og:type" content="website">
   <meta property="og:title" content="VN Gross to Net Salary">
-  <meta property="og:description" content="Calculate Vietnam Gross ↔ Net salary offline with 2025–2026 statutory BHXH/BHYT/BHTN caps, family deductions, and 7-tier PIT.">
+  <meta property="og:description" content="Calculate Vietnam Gross ↔ Net salary offline with 2025–2026 statutory BHXH/BHYT/BHTN caps, family deductions, and progressive PIT.">
   <title>VN Gross to Net Salary</title>
   <meta name="robots" content="noindex">
   <style>
@@ -116,7 +116,7 @@ main {
   margin-inline-start: auto;
 }
 
-button, select, input[type="number"], #offline {
+button, select, input[inputmode="numeric"], #offline {
   min-width: var(--tap-min);
   min-height: var(--tap-min);
   font: inherit;
@@ -283,7 +283,7 @@ button:active { filter: brightness(0.92) }
   background: var(--soft);
 }
 
-.stepper input[type="number"] {
+.stepper input[inputmode="numeric"] {
   width: 100%;
   min-width: 0;
   text-align: center;
@@ -651,6 +651,24 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere }
     scroll-behavior: auto !important;
   }
 }
+
+.period-line {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  justify-content: space-between;
+  font-weight: 650;
+}
+#period { padding: 6px 12px; min-height: 44px; font: inherit; }
+#expiry { background: #fff1be; color: #553c0d; padding: 8px; border-radius: 8px }
+#problem, #saveError, #legacy { color: #90291e; font-weight: 600 }
+[aria-invalid="true"] { outline: 2px solid #a63429 }
+#shareBtn:disabled { opacity: .55; cursor: default }
+@media (max-width: 600px) {
+  :root { --top-gap: 10px }
+  #heroValue { font-size: clamp(1.6rem, 7vw, 2rem) }
+}
 </style>
 </head>
 <body>
@@ -668,24 +686,35 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere }
         </span>
       </div>
       <div class="top-actions">
-        <select id="language" aria-label="Language"></select>
         <button id="help" type="button" aria-label="Help" aria-haspopup="dialog">?</button>
       </div>
     </header>
 
     <section class="card hero-card" aria-live="polite">
+      <div class="period-line">
+        <label for="period" data-text="period">Salary period</label>
+        <select id="period">
+          <option value="2025">2025</option>
+          <option value="2026H1">01–06/2026</option>
+          <option value="2026H2" selected>07–12/2026</option>
+        </select>
+      </div>
+      <span id="expiry" data-text="expiry" hidden></span>
+      <span id="legacy" data-text="legacy" hidden></span>
+      <span id="saveError" data-text="saveError" role="status" hidden></span>
       <div class="hero-head">
         <div class="dir-switch" role="group" aria-label="Conversion direction">
           <button type="button" class="pill-dir" data-dir="gross-to-net" data-text="dirGrossToNet">Gross → Net</button>
           <button type="button" class="pill-dir" data-dir="net-to-gross" data-text="dirNetToGross">Net → Gross</button>
         </div>
-        <span id="effRatePill" class="status-pill">Take-home 84.1%</span>
+        <span id="effRatePill" class="status-pill">Take-home 87.4%</span>
       </div>
       <div class="hero-body">
         <span id="heroLabel" class="label">Estimated Net Salary</span>
-        <output id="heroValue" dir="ltr">25,222,500 ₫</output>
+        <output id="heroValue" dir="ltr">26,215,000 ₫</output>
         <span id="heroSub" class="sub-metric num" dir="ltr"></span>
       </div>
+      <span id="problem" role="alert" hidden></span>
       <div class="comp-wrap">
         <svg id="compSvg" viewBox="0 0 600 18" role="img" aria-label="Salary composition bar"></svg>
         <div class="legend" dir="ltr">
@@ -701,7 +730,7 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere }
         <label id="salaryLabel" for="salary" class="label">Monthly Gross Salary (VND)</label>
         <div class="stepper">
           <button id="salaryDown" type="button" aria-label="-1,000,000 VND">−1M</button>
-          <input id="salary" type="number" inputmode="numeric" min="0" max="1000000000" step="500000" value="30000000">
+          <input id="salary" type="text" inputmode="numeric" pattern="[0-9]+" autocomplete="off" size="1" required value="30000000">
           <button id="salaryUp" type="button" aria-label="+1,000,000 VND">+1M</button>
         </div>
         <div class="preset-row" role="group" aria-label="Quick salary presets">
@@ -720,7 +749,7 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere }
           <label for="dependents" class="label" data-text="dependentsLabel">Dependents</label>
           <div class="stepper">
             <button id="dependentsDown" type="button" aria-label="-1">−</button>
-            <input id="dependents" type="number" inputmode="numeric" min="0" max="20" step="1" value="0">
+            <input id="dependents" type="text" inputmode="numeric" pattern="[0-9]+" autocomplete="off" size="1" required value="0">
             <button id="dependentsUp" type="button" aria-label="+1">+</button>
           </div>
           <small id="depEquiv" class="muted num"></small>
@@ -731,19 +760,19 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere }
           <div class="region-grid" role="group">
             <button type="button" class="seg-btn" data-region-tier="1">
               <strong data-text="region1">Region I</strong>
-              <small dir="ltr">4.96M</small>
+              <small dir="ltr">5.31M</small>
             </button>
             <button type="button" class="seg-btn" data-region-tier="2">
               <strong data-text="region2">Region II</strong>
-              <small dir="ltr">4.41M</small>
+              <small dir="ltr">4.73M</small>
             </button>
             <button type="button" class="seg-btn" data-region-tier="3">
               <strong data-text="region3">Region III</strong>
-              <small dir="ltr">3.86M</small>
+              <small dir="ltr">4.14M</small>
             </button>
             <button type="button" class="seg-btn" data-region-tier="4">
               <strong data-text="region4">Region IV</strong>
-              <small dir="ltr">3.45M</small>
+              <small dir="ltr">3.70M</small>
             </button>
           </div>
         </div>
@@ -757,7 +786,7 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere }
         </div>
         <div id="customInsRow" class="stepper custom-ins-row" hidden>
           <button id="customInsDown" type="button" aria-label="-500,000 VND">−500k</button>
-          <input id="customIns" type="number" inputmode="numeric" min="0" max="1000000000" step="100000" value="5500000" aria-label="Insurance salary">
+          <input id="customIns" type="text" inputmode="numeric" pattern="[0-9]+" autocomplete="off" size="1" required value="5500000" aria-label="Insurance salary">
           <button id="customInsUp" type="button" aria-label="+500,000 VND">+500k</button>
         </div>
       </div>
@@ -792,7 +821,7 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere }
         </div>
         <div class="bd-row">
           <dt data-text="rowPersonalDed">Personal deduction</dt>
-          <dd id="rowPersonalDed" class="num" dir="ltr">−11,000,000 ₫</dd>
+          <dd id="rowPersonalDed" class="num" dir="ltr">−15,500,000 ₫</dd>
         </div>
         <div class="bd-row">
           <dt data-text="rowDepDed">Dependent deduction</dt>
@@ -813,7 +842,7 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere }
       </dl>
 
       <details id="pitDetails" class="pit-details">
-        <summary data-text="pitDetailsTitle">7-tier progressive PIT details</summary>
+        <summary data-text="pitDetailsTitle">Progressive PIT details</summary>
         <table class="pit-table">
           <thead>
             <tr>
@@ -861,12 +890,16 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere }
       <h2 id="guide" data-text="help">Help &amp; Rules</h2>
       <button id="close" aria-label="Close">×</button>
     </form>
+    <label><span data-text="language">Language</span> <select id="language" aria-label="Language"></select></label>
 
     <section class="help-section">
       <h3 data-text="rulesHeading">Vietnam Statutory Rates (2025–2026)</h3>
       <p data-text="rulesInsurance" data-bold="true"></p>
       <p data-text="rulesPit" data-bold="true"></p>
       <p data-text="rulesEmployer" data-bold="true"></p>
+      <p>2025 · NĐ 73, 74/2024/NĐ-CP · NQ 954/2020/UBTVQH14<br>
+        2026 · 112/VBHN-VPQH · NQ 110/2025/UBTVQH15 · NĐ 293/2025/NĐ-CP · NĐ 161/2026/NĐ-CP</p>
+      <p data-text="disclaimerShort"></p>
     </section>
 
     <section class="help-section">
@@ -911,7 +944,7 @@ SOFTWARE.</pre></details>
     <button id="undoBtn" type="button" hidden data-text="undo">Undo</button>
   </div>
 <script>
-const RELEASE = 'v002';
+const RELEASE = 'v003';
 </script>
 <script>
 'use strict';
@@ -941,7 +974,14 @@ const messages = {
     "salaryLabelNet": "Target Monthly Net Salary (VND)",
     "millionUnit": "{m}M VND / month",
     "dependentsLabel": "Dependents",
-    "depEquiv": "{n} × 4.4M = {amt}",
+    "expiry": "Rates through 2026 only. Check current rules before using for later pay.",
+    "period": "Salary period",
+    "legacy": "Older draft without a period. Check the 2025 assumption before use.",
+    "saveError": "Changes are unsaved. Check storage or reload the latest draft from the other tab.",
+    "invalidMoney": "Enter whole đồng from 0 to 1,000,000,000 using digits only.",
+    "invalidDep": "Enter 0 to 20 dependents (whole numbers).",
+    "unreachable": "Maximum net at 1 billion ₫ gross is {max}.",
+    "depEquiv": "{n} × {unit} = {amt}",
     "regionLabel": "Minimum wage region",
     "region1": "Region I",
     "region2": "Region II",
@@ -964,7 +1004,7 @@ const messages = {
     "rowPit": "Personal income tax (PIT)",
     "rowNet": "Net take-home salary",
     "cappedTag": "capped",
-    "pitDetailsTitle": "7-tier progressive PIT details",
+    "pitDetailsTitle": "Progressive PIT details",
     "pitColTier": "Bracket",
     "pitColRate": "Rate",
     "pitColTaxable": "Taxable",
@@ -980,11 +1020,11 @@ const messages = {
     "shareFailed": "Could not share or copy. Please select text from screen.",
     "resetDone": "Inputs reset.",
     "undo": "Undo",
-    "disclaimerShort": "Local estimate only (Vietnam 2025–2026 statutory rates: Decree 73 & 74/2024, PIT 7-tier 5%–35%). Not official tax, payroll, or legal advice.",
+    "disclaimerShort": "Local estimate only. Seek professional tax or legal advice for payroll. For resident employees in Vietnam with standard insurance. Check your salary period and actual contribution base.",
     "rulesHeading": "Vietnam Statutory Rates (2025–2026)",
-    "rulesInsurance": "Employee insurance is **10.5%**: **BHXH 8%** and **BHYT 1.5%** are capped at 20× base salary (2,340,000 ₫ → **46,800,000 ₫** ceiling, Decree 73/2024/NĐ-CP). **BHTN 1%** is capped at 20× regional minimum wage (Decree 74/2024/NĐ-CP: **I 4.96M**, **II 4.41M**, **III 3.86M**, **IV 3.45M**).",
-    "rulesPit": "Tax deductions are **11,000,000 ₫** personal + **4,400,000 ₫** per dependent (Resolution 954/2020/UBTVQH14). Taxable income uses **7 progressive PIT brackets (5% → 35%)**.",
-    "rulesEmployer": "Employer cost adds **21.5%** insurance (**BHXH 17.5%**, **BHYT 3%**, **BHTN 1%**); optional 2% trade union fee is not included.",
+    "rulesInsurance": "Employee **BHXH 8%** and **BHYT 1.5%** use a monthly base up to **{cap}**. **BHTN 1%** uses up to **{ui}** (20 × regional minimum). A custom base cannot exceed gross in this estimate.",
+    "rulesPit": "Monthly deductions **{personal}** plus **{dep}** per dependent. Progressive PIT has **{count}** brackets. The new PIT schedule applies from January 2026, the insurance ceiling changes in July. Each contribution and bracket is rounded to the nearest đồng for this estimate.",
+    "rulesEmployer": "Employer rates on the same capped bases are BHXH 17.5%, BHYT 3%, BHTN 1%. Trade union fees excluded.",
     "regionHeading": "Applicable Region & Disclaimer",
     "regionNotice": "Built strictly for Vietnam payroll and PIT estimation (VN). All calculations stay on your device. Confirm exact payslip deductions with your HR, accountant, or local tax authority.",
     "pastTitle": "Version history",
@@ -1036,7 +1076,14 @@ const messages = {
     "salaryLabelNet": "Lương Net mục tiêu (VND)",
     "millionUnit": "{m} triệu đ / tháng",
     "dependentsLabel": "Người phụ thuộc",
-    "depEquiv": "{n} × 4,4 triệu = {amt}",
+    "expiry": "Chỉ áp dụng đến hết năm 2026. Hãy kiểm tra quy định mới cho kỳ lương sau đó.",
+    "period": "Kỳ lương",
+    "legacy": "Bản lưu cũ chưa có kỳ lương. Kiểm tra lại mốc 2025 trước khi dùng.",
+    "saveError": "Chưa lưu thay đổi. Kiểm tra bộ nhớ hoặc tải lại bản mới từ thẻ khác.",
+    "invalidMoney": "Nhập số đồng nguyên từ 0 đến 1.000.000.000, chỉ dùng chữ số.",
+    "invalidDep": "Nhập số người phụ thuộc từ 0 đến 20 (số nguyên).",
+    "unreachable": "Lương Net tối đa với Gross 1 tỷ ₫ là {max}.",
+    "depEquiv": "{n} × {unit} = {amt}",
     "regionLabel": "Vùng lương tối thiểu",
     "region1": "Vùng I",
     "region2": "Vùng II",
@@ -1059,7 +1106,7 @@ const messages = {
     "rowPit": "Thuế thu nhập cá nhân (TNCN)",
     "rowNet": "Lương Net thực nhận",
     "cappedTag": "trần",
-    "pitDetailsTitle": "Chi tiết thuế TNCN 7 bậc lũy tiến",
+    "pitDetailsTitle": "Chi tiết thuế TNCN lũy tiến",
     "pitColTier": "Bậc",
     "pitColRate": "Thuế suất",
     "pitColTaxable": "Chịu thuế",
@@ -1075,11 +1122,11 @@ const messages = {
     "shareFailed": "Không thể chia sẻ hoặc sao chép. Hãy chọn chữ trên màn hình.",
     "resetDone": "Đã đặt lại dữ liệu.",
     "undo": "Hoàn tác",
-    "disclaimerShort": "Chỉ mang tính tham khảo tại chỗ (mức 2025–2026: NĐ 73 & 74/2024, thuế TNCN 7 bậc 5%–35%). Không thay thế tư vấn thuế, nhân sự hay pháp lý chính thức.",
+    "disclaimerShort": "Chỉ tham khảo, không thay thế tư vấn thuế hoặc pháp lý. Áp dụng cho cá nhân cư trú tại Việt Nam đóng bảo hiểm thông thường. Kiểm tra kỳ lương và mức đóng thực tế.",
     "rulesHeading": "Căn cứ pháp lý Việt Nam (2025–2026)",
-    "rulesInsurance": "Bảo hiểm người lao động **10,5%**: **BHXH 8%** và **BHYT 1,5%** trần 20× lương cơ sở (2.340.000 ₫ → trần **46.800.000 ₫**, NĐ 73/2024/NĐ-CP). **BHTN 1%** trần 20× lương tối thiểu vùng (NĐ 74/2024/NĐ-CP: **I 4,96tr**, **II 4,41tr**, **III 3,86tr**, **IV 3,45tr**).",
-    "rulesPit": "Giảm trừ gia cảnh **11.000.000 ₫** bản thân + **4.400.000 ₫**/người phụ thuộc (NQ 954/2020/UBTVQH14). Thu nhập tính thuế áp dụng **biểu thuế 7 bậc (5% → 35%)**.",
-    "rulesEmployer": "Người sử dụng lao động đóng thêm **21,5%** bảo hiểm (**BHXH 17,5%**, **BHYT 3%**, **BHTN 1%**); chưa tính 2% kinh phí công đoàn.",
+    "rulesInsurance": "**BHXH 8%** và **BHYT 1,5%** tính trên mức lương tối đa **{cap}** mỗi tháng. **BHTN 1%** tính trên tối đa **{ui}** (20 lần lương tối thiểu vùng). Mức đóng tùy chọn trong ước tính này không vượt lương Gross.",
+    "rulesPit": "Giảm trừ mỗi tháng **{personal}** cho bản thân và **{dep}** mỗi người phụ thuộc. Thuế TNCN lũy tiến **{count}** bậc. Biểu thuế mới áp dụng từ tháng 1/2026, trần BHXH thay đổi tháng 7/2026. Ước tính làm tròn từng khoản bảo hiểm và từng bậc thuế đến đồng.",
+    "rulesEmployer": "Mức đóng của doanh nghiệp theo cùng mức trần gồm BHXH 17,5%, BHYT 3%, BHTN 1%. Chưa tính kinh phí công đoàn.",
     "regionHeading": "Phạm vi áp dụng & Miễn trừ",
     "regionNotice": "Thiết kế riêng cho quy định lương và thuế TNCN tại Việt Nam (VN). Mọi tính toán chạy trên máy bạn. Vui lòng đối chiếu lại với bộ phận nhân sự, kế toán hoặc cơ quan thuế khi lập bảng lương chính thức.",
     "pastTitle": "Lịch sử phiên bản",
@@ -1127,27 +1174,14 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
 <script>
 'use strict';
 
-// Vietnam Gross <-> Net Salary engine (2025-2026 statutory rates, VND/month).
-// - Base salary (Luong co so, Decree 73/2024/ND-CP): 2,340,000 VND -> BHXH/BHYT cap = 46,800,000 VND
-// - Regional minimum wages (Decree 74/2024/ND-CP): I: 4.96M, II: 4.41M, III: 3.86M, IV: 3.45M -> BHTN cap = 20x
-// - Employee insurance: BHXH 8%, BHYT 1.5%, BHTN 1% (total 10.5%)
-// - Employer insurance: BHXH 17.5%, BHYT 3%, BHTN 1% (total 21.5%)
-// - Family deductions: 11,000,000 VND personal + 4,400,000 VND per dependent
-// - 7-tier progressive PIT: 5%, 10%, 15%, 20%, 25%, 30%, 35%
-
-const BASE_SALARY = 2340000;
-const BHXH_BHYT_CAP = BASE_SALARY * 20; // 46,800,000 VND
-const PERSONAL_DEDUCTION = 11000000;
-const DEPENDENT_DEDUCTION = 4400000;
-
-const REGIONAL_MIN_WAGE = Object.freeze({
-  1: 4960000,
-  2: 4410000,
-  3: 3860000,
-  4: 3450000
+// Resident employees, monthly VND. See docs/KNOWLEDGE.md for effective dates.
+const LAW_META = Object.freeze({
+  region: 'VN', taxYear: 2026, effectiveFrom: '2026-01-01', reviewDue: '2026-12-31',
+  authority: 'Quốc hội Việt Nam',
+  officialUrl: 'https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/5/112-vbhn-vpqh.pdf'
 });
-
-const PIT_BRACKETS = Object.freeze([
+const MAX_GROSS = 1000000000;
+const LEGACY_BRACKETS = Object.freeze([
   { tier: 1, limit: 5000000, rate: 0.05 },
   { tier: 2, limit: 10000000, rate: 0.10 },
   { tier: 3, limit: 18000000, rate: 0.15 },
@@ -1157,33 +1191,66 @@ const PIT_BRACKETS = Object.freeze([
   { tier: 7, limit: Infinity, rate: 0.35 }
 ]);
 
-function clampNumber(val, min, max, fallback) {
-  const n = Number(val);
-  if (!Number.isFinite(n)) return fallback;
-  return Math.min(max, Math.max(min, n));
+const CURRENT_BRACKETS = Object.freeze([
+  { tier: 1, limit: 10000000, rate: 0.05 },
+  { tier: 2, limit: 30000000, rate: 0.10 },
+  { tier: 3, limit: 60000000, rate: 0.20 },
+  { tier: 4, limit: 100000000, rate: 0.30 },
+  { tier: 5, limit: Infinity, rate: 0.35 }
+]);
+
+const current = {
+  personal: 15500000, dependent: 6200000, brackets: CURRENT_BRACKETS,
+  regional: [0, 5310000, 4730000, 4140000, 3700000]
+};
+const PERIODS = {
+  '2025': {
+    personal: 11000000, dependent: 4400000, brackets: LEGACY_BRACKETS,
+    regional: [0, 4960000, 4410000, 3860000, 3450000], cap: 46800000
+  },
+  '2026H1': { ...current, cap: 46800000 },
+  '2026H2': { ...current, cap: 50600000 }
+};
+function policy(period) {
+  return Object.hasOwn(PERIODS, period) ? PERIODS[period] : PERIODS['2026H2'];
 }
+
+function numeric(value, fallback) {
+  if (value === undefined) return fallback;
+  if (typeof value === 'string') {
+    // Keep invalid drafts visible. Browsers can silently drop commas in number fields.
+    if (!/^[0-9]+$/.test(value)) return value;
+    if (Number.isSafeInteger(Number(value))) return Number(value);
+    return value;
+  }
+  return Number.isFinite(value) ? value : '';
+}
+
+// Independent contributions are rounded to the nearest dong (half up).
+const contribution = (base, permille) => Math.floor((base * permille + 500) / 1000);
 
 function normalizeConfig(input = {}) {
   const direction = input.direction === 'net-to-gross' ? 'net-to-gross' : 'gross-to-net';
-  const salary = Math.round(clampNumber(input.salary, 0, 1000000000, 30000000));
-  const dependents = Math.round(clampNumber(input.dependents, 0, 20, 0));
+  const period = Object.hasOwn(PERIODS, input.period) ? input.period : '2026H2';
+  const salary = numeric(input.salary, 30000000);
+  const dependents = numeric(input.dependents, 0);
   const regionNum = Number(input.region);
   const region = [1, 2, 3, 4].includes(regionNum) ? regionNum : 1;
   const insBaseMode = input.insBaseMode === 'custom' ? 'custom' : 'full';
-  const customInsBase = Math.round(clampNumber(input.customInsBase, 0, 1000000000, 5500000));
-  return { direction, salary, dependents, region, insBaseMode, customInsBase };
+  const customInsBase = numeric(input.customInsBase, 5500000);
+  return { period, direction, salary, dependents, region, insBaseMode, customInsBase };
 }
 
-function computePit(taxableIncome) {
+function computePit(taxableIncome, period) {
   const ti = Math.max(0, Math.round(Number(taxableIncome) || 0));
   let prevLimit = 0;
   let totalTax = 0;
   const tiers = [];
 
-  for (const b of PIT_BRACKETS) {
+  for (const b of policy(period).brackets) {
     const span = b.limit === Infinity ? Infinity : b.limit - prevLimit;
     const taxableSlice = ti > prevLimit ? Math.min(ti - prevLimit, span) : 0;
-    const tax = Math.round(taxableSlice * b.rate);
+    const tax = contribution(taxableSlice, Math.round(b.rate * 1000));
     totalTax += tax;
     tiers.push({
       tier: b.tier,
@@ -1206,33 +1273,34 @@ function grossToNet(grossAmount, options = {}) {
   const insBaseMode = options.insBaseMode === 'custom' ? 'custom' : 'full';
   const customInsBase = Math.max(0, Math.round(Number(options.customInsBase) || 0));
 
-  const minWage = REGIONAL_MIN_WAGE[region];
+  const rules = policy(options.period);
+  const minWage = rules.regional[region];
   const bhtnCap = minWage * 20;
   const rawInsBase = insBaseMode === 'custom' ? Math.min(gross, customInsBase) : gross;
 
-  const bhxhBase = Math.min(rawInsBase, BHXH_BHYT_CAP);
-  const bhytBase = Math.min(rawInsBase, BHXH_BHYT_CAP);
+  const bhxhBase = Math.min(rawInsBase, rules.cap);
+  const bhytBase = Math.min(rawInsBase, rules.cap);
   const bhtnBase = Math.min(rawInsBase, bhtnCap);
 
-  const bhxh = Math.round(bhxhBase * 0.08);
-  const bhyt = Math.round(bhytBase * 0.015);
-  const bhtn = Math.round(bhtnBase * 0.01);
+  const bhxh = contribution(bhxhBase, 80);
+  const bhyt = contribution(bhytBase, 15);
+  const bhtn = contribution(bhtnBase, 10);
   const totalInsurance = bhxh + bhyt + bhtn;
 
   const preTaxIncome = Math.max(0, gross - totalInsurance);
-  const personalDeduction = PERSONAL_DEDUCTION;
-  const dependentDeduction = dependents * DEPENDENT_DEDUCTION;
+  const personalDeduction = rules.personal;
+  const dependentDeduction = dependents * rules.dependent;
   const totalDeduction = personalDeduction + dependentDeduction;
   const taxableIncome = Math.max(0, preTaxIncome - totalDeduction);
 
-  const pitResult = computePit(taxableIncome);
+  const pitResult = computePit(taxableIncome, options.period);
   const pit = pitResult.totalTax;
   const net = Math.max(0, preTaxIncome - pit);
 
   // Employer contributions (for employer cost transparency)
-  const empBhxh = Math.round(bhxhBase * 0.175);
-  const empBhyt = Math.round(bhytBase * 0.03);
-  const empBhtn = Math.round(bhtnBase * 0.01);
+  const empBhxh = contribution(bhxhBase, 175);
+  const empBhyt = contribution(bhytBase, 30);
+  const empBhtn = contribution(bhtnBase, 10);
   const employerInsurance = empBhxh + empBhyt + empBhtn;
   const employerTotalCost = gross + employerInsurance;
 
@@ -1241,7 +1309,7 @@ function grossToNet(grossAmount, options = {}) {
     net,
     region,
     minWage,
-    bhxhBhyTCap: BHXH_BHYT_CAP,
+    bhxhBhyTCap: rules.cap,
     bhtnCap,
     insBase: rawInsBase,
     bhxh,
@@ -1269,11 +1337,9 @@ function netToGross(targetNetAmount, options = {}) {
   if (targetNet === 0) return grossToNet(0, options);
 
   let lo = targetNet;
-  let hi = Math.max(targetNet * 2 + 50000000, 100000000);
-  while (grossToNet(hi, options).net < targetNet && hi < 5000000000) {
-    hi *= 2;
-  }
-
+  let hi = MAX_GROSS;
+  const maxNet = grossToNet(hi, options).net;
+  if (targetNet > maxNet) return { error: 'unreachable', maxNet };
   while (lo < hi) {
     const mid = Math.floor((lo + hi) / 2);
     const res = grossToNet(mid, options);
@@ -1284,7 +1350,7 @@ function netToGross(targetNetAmount, options = {}) {
   // Refine within +-2 VND to match exact integer targetNet when rounding steps occur.
   let best = grossToNet(lo, options);
   let bestDiff = Math.abs(best.net - targetNet);
-  for (let candidate = Math.max(0, lo - 2); candidate <= lo + 2; candidate++) {
+  for (let candidate = Math.max(0, lo - 2); candidate <= Math.min(MAX_GROSS, lo + 2); candidate++) {
     const probe = grossToNet(candidate, options);
     const diff = Math.abs(probe.net - targetNet);
     if (diff < bestDiff) {
@@ -1297,6 +1363,14 @@ function netToGross(targetNetAmount, options = {}) {
 
 function calculateSalary(config) {
   const cfg = normalizeConfig(config);
+  const fields = ['salary', 'dependents'];
+  if (cfg.insBaseMode === 'custom') fields.push('customInsBase');
+  for (const key of fields) {
+    const n = cfg[key];
+    if (!Number.isInteger(n) || n < 0 || n > (key === 'dependents' ? 20 : MAX_GROSS)) {
+      return { config: cfg, error: key };
+    }
+  }
   const breakdown = cfg.direction === 'net-to-gross'
     ? netToGross(cfg.salary, cfg)
     : grossToNet(cfg.salary, cfg);
@@ -1305,12 +1379,7 @@ function calculateSalary(config) {
 
 if (typeof module !== 'undefined') {
   module.exports = {
-    BASE_SALARY,
-    BHXH_BHYT_CAP,
-    PERSONAL_DEDUCTION,
-    DEPENDENT_DEDUCTION,
-    REGIONAL_MIN_WAGE,
-    PIT_BRACKETS,
+    LAW_META, MAX_GROSS, policy,
     normalizeConfig,
     computePit,
     grossToNet,
@@ -1341,6 +1410,8 @@ const DEFAULT_STATE = Object.freeze({
   customInsBase: 5500000
 });
 
+let savedValue = null;
+let legacyPeriod = false;
 let state = loadState();
 let lastUndoSnapshot = null;
 let toastTimer = 0;
@@ -1374,21 +1445,35 @@ function showToast(message, options = {}) {
 function loadState() {
   try {
     const raw = localStorage.getItem(stateKey);
+    savedValue = raw;
     if (!raw) return normalizeConfig(DEFAULT_STATE);
     const parsed = JSON.parse(raw);
     if (!parsed || typeof parsed !== 'object') return normalizeConfig(DEFAULT_STATE);
-    return normalizeConfig(parsed);
+    legacyPeriod = !parsed.period || parsed.legacyPeriod === true;
+    return normalizeConfig({ ...parsed, period: parsed.period || '2025' });
   } catch {
     return normalizeConfig(DEFAULT_STATE);
   }
 }
 
 function saveState() {
-  try {
-    localStorage.setItem(stateKey, JSON.stringify({ ...state, schemaVersion: 1 }));
-  } catch {
-    // Ignore storage quota or private mode restrictions cleanly.
-  }
+  const value = JSON.stringify({ ...state, schemaVersion: 2, legacyPeriod });
+  const store = () => {
+    try {
+      if (localStorage.getItem(stateKey) !== savedValue) {
+        el('saveError').hidden = false;
+        return;
+      }
+      localStorage.setItem(stateKey, value);
+      savedValue = value;
+      el('saveError').hidden = true;
+    } catch {
+      el('saveError').hidden = false;
+    }
+  };
+  if (navigator.locks) {
+    navigator.locks.request(stateKey, store).catch(() => { el('saveError').hidden = false; });
+  } else store();
 }
 
 let choice = matchLanguage(new URLSearchParams(location.search).get('lang'));
@@ -1516,17 +1601,18 @@ function render() {
   state = res.config;
 
   const isNetToGross = state.direction === 'net-to-gross';
-  const totalDed = res.totalInsurance + res.pit;
-  const pct = res.gross > 0 ? (res.netRatio * 100).toFixed(1) : '100.0';
-
-  el('effRatePill').textContent = t.effRateText.replace('{pct}', pct);
+  const policyData = policy(state.period);
+  el('period').value = state.period;
+  el('expiry').hidden = Date.now() <= Date.parse(LAW_META.reviewDue + 'T23:59:59.999+07:00');
+  el('legacy').hidden = !legacyPeriod;
   el('heroLabel').textContent = isNetToGross ? t.heroLabelGross : t.heroLabelNet;
-  el('heroValue').textContent = formatVnd(isNetToGross ? res.gross : res.net);
-  el('heroSub').textContent = (isNetToGross ? t.heroSubNetToGross : t.heroSubGrossToNet)
-    .replace('{gross}', formatVnd(res.gross))
-    .replace('{net}', formatVnd(res.net))
-    .replace('{ded}', formatVnd(totalDed));
-
+  renderBoldText(document.querySelector('[data-text="rulesInsurance"]'), t.rulesInsurance
+    .replace('{cap}', formatVnd(policyData.cap))
+    .replace('{ui}', formatVnd(policyData.regional[state.region] * 20)));
+  renderBoldText(document.querySelector('[data-text="rulesPit"]'), t.rulesPit
+    .replace('{personal}', formatVnd(policyData.personal))
+    .replace('{dep}', formatVnd(policyData.dependent))
+    .replace('{count}', policyData.brackets.length));
   el('salaryLabel').textContent = isNetToGross ? t.salaryLabelNet : t.salaryLabelGross;
 
   for (const btn of document.querySelectorAll('[data-dir]')) {
@@ -1536,6 +1622,7 @@ function render() {
     btn.setAttribute('aria-pressed', String(Number(btn.dataset.preset) === state.salary));
   }
   for (const btn of document.querySelectorAll('[data-region-tier]')) {
+    btn.querySelector('small').textContent = (policyData.regional[btn.dataset.regionTier] / 1000000).toFixed(2) + 'M';
     btn.setAttribute('aria-pressed', String(Number(btn.dataset.regionTier) === state.region));
   }
   for (const btn of document.querySelectorAll('[data-ins-base]')) {
@@ -1544,11 +1631,12 @@ function render() {
 
   const salaryInput = el('salary');
   if (document.activeElement !== salaryInput) salaryInput.value = String(state.salary);
-  el('salaryEquiv').textContent = t.millionUnit.replace('{m}', formatMillion(state.salary));
+  el('salaryEquiv').textContent = res.error ? '' : t.millionUnit.replace('{m}', formatMillion(state.salary));
 
   const depInput = el('dependents');
   if (document.activeElement !== depInput) depInput.value = String(state.dependents);
-  el('depEquiv').textContent = t.depEquiv
+  el('depEquiv').textContent = res.error ? '' : t.depEquiv
+    .replace('{unit}', formatVnd(policyData.dependent))
     .replace('{n}', String(state.dependents))
     .replace('{amt}', formatVnd(res.dependentDeduction));
 
@@ -1556,6 +1644,38 @@ function render() {
   customRow.hidden = state.insBaseMode !== 'custom';
   const customInput = el('customIns');
   if (document.activeElement !== customInput) customInput.value = String(state.customInsBase);
+
+  el('shareBtn').disabled = Boolean(res.error);
+  el('problem').hidden = !res.error;
+  for (const [input, name] of [[salaryInput, 'salary'], [depInput, 'dependents'], [customInput, 'customInsBase']]) {
+    const bad = name === res.error || (name === 'salary' && res.error === 'unreachable');
+    input.setAttribute('aria-invalid', String(bad));
+    if (bad) input.setAttribute('aria-describedby', 'problem');
+    else input.removeAttribute('aria-describedby');
+  }
+  if (res.error) {
+    el('problem').textContent = res.error === 'unreachable'
+      ? t.unreachable.replace('{max}', formatVnd(res.maxNet))
+      : res.error === 'dependents' ? t.invalidDep : t.invalidMoney;
+    for (const id of ['rowGross','rowBhxh','rowBhyt','rowBhtn','rowInsTotal','rowPreTax','rowPersonalDed',
+      'rowDepDed','rowTaxable','rowPit','rowNet','empGross','empIns','empTotal','heroValue','heroSub','effRatePill']) {
+      el(id).textContent = '—';
+    }
+    for (const id of ['bhxhCapNote', 'bhytCapNote', 'bhtnCapNote']) el(id).hidden = true;
+    el('compSvg').replaceChildren();
+    el('pitTbody').replaceChildren();
+    return;
+  }
+  el('problem').textContent = '';
+  const totalDed = res.totalInsurance + res.pit;
+  const pct = res.gross > 0 ? (res.netRatio * 100).toFixed(1) : '0.0';
+
+  el('effRatePill').textContent = t.effRateText.replace('{pct}', pct);
+  el('heroValue').textContent = formatVnd(isNetToGross ? res.gross : res.net);
+  el('heroSub').textContent = (isNetToGross ? t.heroSubNetToGross : t.heroSubGrossToNet)
+    .replace('{gross}', formatVnd(res.gross))
+    .replace('{net}', formatVnd(res.net))
+    .replace('{ded}', formatVnd(totalDed));
 
   // Breakdown rows
   el('rowGross').textContent = formatVnd(res.gross);
@@ -1574,7 +1694,7 @@ function render() {
   el('rowPit').textContent = formatNegVnd(res.pit);
   el('rowNet').textContent = formatVnd(res.net);
 
-  // 7-tier PIT table
+  // PIT table for the selected salary period
   const tbody = el('pitTbody');
   const rowsFrag = document.createDocumentFragment();
   for (const tier of res.pitTiers) {
@@ -1601,7 +1721,12 @@ function render() {
   renderCompositionBar(res);
 }
 
-// Event wiring
+el('period').onchange = event => {
+  state.period = event.target.value;
+  legacyPeriod = false;
+  saveState();
+  render();
+};
 for (const btn of document.querySelectorAll('[data-dir]')) {
   btn.onclick = () => {
     state = normalizeConfig({ ...state, direction: btn.dataset.dir });
@@ -1640,11 +1765,18 @@ function updateSalary(next) {
   render();
 }
 
-el('salaryDown').onclick = () => updateSalary(Math.max(0, state.salary - 1000000));
-el('salaryUp').onclick = () => updateSalary(state.salary + 1000000);
+el('salaryDown').onclick = () => {
+  const n = state.salary;
+  if (!Number.isInteger(n)) return;
+  updateSalary(Math.max(0, state.salary - 1000000));
+};
+el('salaryUp').onclick = () => {
+  const n = state.salary;
+  if (!Number.isInteger(n)) return;
+  updateSalary(Number(state.salary) + 1000000);
+};
 el('salary').oninput = () => {
-  const v = Number(el('salary').value);
-  if (Number.isFinite(v) && v >= 0) updateSalary(v);
+  updateSalary(el('salary').value);
 };
 el('salary').onblur = () => { el('salary').value = String(state.salary); };
 
@@ -1654,11 +1786,18 @@ function updateDependents(next) {
   render();
 }
 
-el('dependentsDown').onclick = () => updateDependents(Math.max(0, state.dependents - 1));
-el('dependentsUp').onclick = () => updateDependents(Math.min(20, state.dependents + 1));
+el('dependentsDown').onclick = () => {
+  const n = state.dependents;
+  if (!Number.isInteger(n)) return;
+  updateDependents(Math.max(0, state.dependents - 1));
+};
+el('dependentsUp').onclick = () => {
+  const n = state.dependents;
+  if (!Number.isInteger(n)) return;
+  updateDependents(Math.min(20, Number(state.dependents) + 1));
+};
 el('dependents').oninput = () => {
-  const v = Number(el('dependents').value);
-  if (Number.isFinite(v) && v >= 0) updateDependents(v);
+  updateDependents(el('dependents').value);
 };
 el('dependents').onblur = () => { el('dependents').value = String(state.dependents); };
 
@@ -1668,11 +1807,18 @@ function updateCustomIns(next) {
   render();
 }
 
-el('customInsDown').onclick = () => updateCustomIns(Math.max(0, state.customInsBase - 500000));
-el('customInsUp').onclick = () => updateCustomIns(state.customInsBase + 500000);
+el('customInsDown').onclick = () => {
+  const n = state.customInsBase;
+  if (!Number.isInteger(n)) return;
+  updateCustomIns(Math.max(0, state.customInsBase - 500000));
+};
+el('customInsUp').onclick = () => {
+  const n = state.customInsBase;
+  if (!Number.isInteger(n)) return;
+  updateCustomIns(Number(state.customInsBase) + 500000);
+};
 el('customIns').oninput = () => {
-  const v = Number(el('customIns').value);
-  if (Number.isFinite(v) && v >= 0) updateCustomIns(v);
+  updateCustomIns(el('customIns').value);
 };
 el('customIns').onblur = () => { el('customIns').value = String(state.customInsBase); };
 
@@ -1680,8 +1826,9 @@ el('shareBtn').onclick = async () => {
   const code = currentLang();
   const t = messages[code];
   const res = calculateSalary(state);
+  if (res.error) return;
   const romans = { 1: 'I', 2: 'II', 3: 'III', 4: 'IV' };
-  const text = t.summaryTemplate
+  const text = t.period + ' · ' + el('period').selectedOptions[0].textContent + '\n' + t.summaryTemplate
     .replace('{dir}', state.direction === 'net-to-gross' ? t.dirNetToGross : t.dirGrossToNet)
     .replace('{reg}', romans[state.region])
     .replace('{gross}', formatVnd(res.gross))
@@ -1700,19 +1847,28 @@ el('shareBtn').onclick = async () => {
     }
   }
   try {
-    if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
-      await navigator.clipboard.writeText(text);
-      showToast(t.copied);
-    } else {
-      showToast(t.shareFailed);
-    }
+    await navigator.clipboard.writeText(text);
+    showToast(t.copied);
   } catch {
-    showToast(t.shareFailed);
+    const scratch = document.createElement('textarea');
+    scratch.value = text;
+    scratch.setAttribute('readonly', '');
+    document.body.append(scratch);
+    scratch.select();
+    try {
+      showToast(document.execCommand('copy') ? t.copied : t.shareFailed);
+    } catch {
+      showToast(t.shareFailed);
+    } finally {
+      scratch.remove();
+      el('shareBtn').focus();
+    }
   }
 };
 
 el('resetBtn').onclick = () => {
-  lastUndoSnapshot = { ...state };
+  lastUndoSnapshot = { ...state, legacyPeriod };
+  legacyPeriod = false;
   state = normalizeConfig(DEFAULT_STATE);
   saveState();
   render();
@@ -1721,6 +1877,7 @@ el('resetBtn').onclick = () => {
 
 undoBtn.onclick = () => {
   if (!lastUndoSnapshot) return;
+  legacyPeriod = lastUndoSnapshot.legacyPeriod;
   state = normalizeConfig(lastUndoSnapshot);
   lastUndoSnapshot = null;
   saveState();

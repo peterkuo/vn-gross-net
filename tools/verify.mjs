@@ -34,9 +34,9 @@ test('(A)-class VN-only vi + en languages, complete labels and primary language 
   assert.equal(detectLanguage([], 'vi'), 'vi');
 });
 
-test('calculation engine accuracy across statutory caps, 7-tier PIT, and Net->Gross inversion', () => {
+test('2025 calculation engine accuracy across statutory caps, 7-tier PIT, and Net->Gross inversion', () => {
   // 1. Standard 30M Gross, Region I, 0 dependents
-  const g30 = calc.grossToNet(30000000, { region: 1, dependents: 0 });
+  const g30 = calc.grossToNet(30000000, { period: '2025', region: 1, dependents: 0 });
   assert.equal(g30.bhxh, 2400000);
   assert.equal(g30.bhyt, 450000);
   assert.equal(g30.bhtn, 300000);
@@ -48,7 +48,7 @@ test('calculation engine accuracy across statutory caps, 7-tier PIT, and Net->Gr
   assert.equal(g30.employerInsurance, 6450000);
 
   // 2. Statutory caps at 120M Gross, Region I, 1 dependent (BHXH/BHYT capped at 46.8M, BHTN at 99.2M)
-  const g120r1 = calc.grossToNet(120000000, { region: 1, dependents: 1 });
+  const g120r1 = calc.grossToNet(120000000, { period: '2025', region: 1, dependents: 1 });
   assert.equal(g120r1.bhxh, 3744000);
   assert.equal(g120r1.bhyt, 702000);
   assert.equal(g120r1.bhtn, 992000);
@@ -59,29 +59,91 @@ test('calculation engine accuracy across statutory caps, 7-tier PIT, and Net->Gr
   assert.equal(g120r1.net, 89705300);
 
   // 3. Regional BHTN cap differences (Region I..IV at 120M Gross)
-  const r2 = calc.grossToNet(120000000, { region: 2 });
-  const r3 = calc.grossToNet(120000000, { region: 3 });
-  const r4 = calc.grossToNet(120000000, { region: 4 });
+  const r2 = calc.grossToNet(120000000, { period: '2025', region: 2 });
+  const r3 = calc.grossToNet(120000000, { period: '2025', region: 3 });
+  const r4 = calc.grossToNet(120000000, { period: '2025', region: 4 });
   assert.equal(r2.bhtn, 882000);
   assert.equal(r3.bhtn, 772000);
   assert.equal(r4.bhtn, 690000);
 
   // 4. Below personal deduction -> 0 PIT
-  const g10 = calc.grossToNet(10000000, { region: 1, dependents: 0 });
+  const g10 = calc.grossToNet(10000000, { period: '2025', region: 1, dependents: 0 });
   assert.equal(g10.taxableIncome, 0);
   assert.equal(g10.pit, 0);
   assert.equal(g10.net, 8950000);
 
   // 5. Custom insurance salary mode
-  const custom = calc.grossToNet(30000000, { region: 1, dependents: 0, insBaseMode: 'custom', customInsBase: 5500000 });
+  const custom = calc.grossToNet(30000000, { period: '2025', region: 1, dependents: 0, insBaseMode: 'custom', customInsBase: 5500000 });
   assert.equal(custom.totalInsurance, Math.round(5500000 * 0.08) + Math.round(5500000 * 0.015) + Math.round(5500000 * 0.01));
 
   // 6. Net -> Gross exact round-trip inversion across multiple income levels
   for (const [gross, region, dependents] of [[12000000, 2, 0], [30000000, 1, 0], [65000000, 3, 2], [120000000, 1, 1]]) {
-    const forward = calc.grossToNet(gross, { region, dependents });
-    const inv = calc.netToGross(forward.net, { region, dependents });
+    const forward = calc.grossToNet(gross, { period: '2025', region, dependents });
+    const inv = calc.netToGross(forward.net, { period: '2025', region, dependents });
     assert.equal(inv.net, forward.net);
     assert.ok(Math.abs(inv.gross - gross) <= 1, `Expected gross ${gross}, got ${inv.gross}`);
+  }
+});
+
+test('2026 salary uses the new deduction and PIT in both halves', () => {
+  for (const period of ['2026H1', '2026H2']) {
+    const r = calc.calculateSalary({ period, salary: 30000000 });
+    assert.deepEqual([r.totalInsurance, r.taxableIncome, r.pit, r.net, r.pitTiers.length],
+      [3150000, 11350000, 635000, 26215000, 5]);
+    const dep = calc.grossToNet(30000000, { period, dependents: 1 });
+    assert.deepEqual([dep.dependentDeduction, dep.pit, dep.net], [6200000, 257500, 26592500]);
+    assert.equal(calc.netToGross(r.net, { period }).gross, 30000000);
+  }
+  assert.equal(calc.calculateSalary({}).config.period, '2026H2');
+});
+
+test('2026 progressive brackets and half-up rounding', () => {
+  for (const [limit, tax, before, after] of [[10000000,500000,5,10], [30000000,2500000,10,20],
+      [60000000,8500000,20,30], [100000000,20500000,30,35]]) {
+    for (const delta of [-100,-1,0,1,100]) {
+      assert.equal(calc.computePit(limit + delta, '2026H1').totalTax,
+        tax + Math.round(delta * (delta < 0 ? before : after) / 100));
+    }
+  }
+  assert.equal(calc.computePit(9).totalTax, 0);
+  assert.equal(calc.computePit(10).totalTax, 1);
+  assert.equal(calc.grossToNet(100).bhyt, 2);
+});
+
+test('insurance base ceilings by half-year and region', () => {
+  for (const [period,cap] of [['2026H1',46800000],['2026H2',50600000]]) {
+    for (const [region,ui] of [[1,106200000],[2,94600000],[3,82800000],[4,74000000]]) {
+      for (const limit of [cap,ui]) for (const delta of [-100,-1,0,1,100]) {
+        const gross = limit + delta, r = calc.grossToNet(gross,{period,region});
+        assert.deepEqual([r.bhxh,r.bhyt,r.bhtn,r.employerBhxh], [
+          Math.round(Math.min(cap,gross)*8/100),Math.round(Math.min(cap,gross)*15/1000),
+          Math.round(Math.min(ui,gross)/100),Math.round(Math.min(cap,gross)*175/1000)]);
+      }
+    }
+  }
+});
+
+test('empty, nonintegral and excessive inputs never return a stale salary', () => {
+  for (const key of ['salary','dependents','customInsBase']) {
+    const max = key === 'dependents' ? 20 : 1e9;
+    for (const n of [null, '', ' ', -1, 0.5, max+1, Infinity, '10x', '1e2', '1,5', '1.000', '1 000']) {
+      const r = calc.calculateSalary({ insBaseMode:'custom', [key]: n });
+      assert.equal(r.error,key);
+      assert.equal(r.net,undefined);
+    }
+    for (const n of [0,max]) assert.equal(calc.calculateSalary({ insBaseMode:'custom', [key]: n }).error,undefined);
+  }
+});
+
+test('reverse salary never returns success beyond the reachable ceiling', () => {
+  for (const period of ['2025','2026H1','2026H2']) for (const region of [1,2,3,4]) {
+    const cfg = {period,region,direction:'net-to-gross'};
+    const max = calc.grossToNet(1e9,cfg).net;
+    for (const salary of [0,1,max-1,max]) assert.equal(calc.calculateSalary({...cfg,salary}).net, salary);
+    const over = calc.calculateSalary({...cfg,salary:max+1});
+    assert.equal(over.maxNet,max);
+    assert.equal(over.error,'unreachable');
+    assert.equal(over.gross,undefined);
   }
 });
 

@@ -102,7 +102,7 @@ main {
   margin-inline-start: auto;
 }
 
-button, select, input[type="number"], #offline {
+button, select, input[inputmode="numeric"], #offline {
   min-width: var(--tap-min);
   min-height: var(--tap-min);
   font: inherit;
@@ -269,7 +269,7 @@ button:active { filter: brightness(0.92) }
   background: var(--soft);
 }
 
-.stepper input[type="number"] {
+.stepper input[inputmode="numeric"] {
   width: 100%;
   min-width: 0;
   text-align: center;
@@ -636,4 +636,22 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere }
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
+}
+
+.period-line {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  justify-content: space-between;
+  font-weight: 650;
+}
+#period { padding: 6px 12px; min-height: 44px; font: inherit; }
+#expiry { background: #fff1be; color: #553c0d; padding: 8px; border-radius: 8px }
+#problem, #saveError, #legacy { color: #90291e; font-weight: 600 }
+[aria-invalid="true"] { outline: 2px solid #a63429 }
+#shareBtn:disabled { opacity: .55; cursor: default }
+@media (max-width: 600px) {
+  :root { --top-gap: 10px }
+  #heroValue { font-size: clamp(1.6rem, 7vw, 2rem) }
 }

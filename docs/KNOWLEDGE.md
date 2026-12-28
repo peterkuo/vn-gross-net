@@ -31,3 +31,17 @@
 ## 📥 第四層：近期討論收件區（待壓縮）
 
 - `2026-12-27`｜Phase 2 `v001 · Beta` 首版開發完成並依 GH 單線解耦規範本機提交待發布。
+
+## 領域與參考關係
+
+```knowledge-links
+{"app":"vn-gross-net","domain":"財務／稅務／法規試算","secondary":["薪資"],"families":["docs/KNOWLEDGE-CALC-FINANCE.md"],"links":[]}
+```
+
+## v003 越南薪資期覆核（2026-12-28）
+
+上方保留原話與歷史。七級表僅適用 2025。限越南一般受僱居民、按月、標準投保，未含特殊減免、外派例外與年度匯算。自訂基數最高取月薪，未判斷法定最低基數。員工和雇主每項保費、每級稅額各自四捨五入到整越盾，屬本機估算假設。分享只含選定期別和估算摘要。
+- [2025 舊表](https://congbaocdn.chinhphu.vn/CongBaoCP/VanBan/2025/8/46034/58648-1-20251283-1284103-vbhn-vpqh.pdf) 的 11M／4.4M 與七級表保留。2026 薪資從一月即適用[整編稅法第 9、10 條及生效條款](https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/5/112-vbhn-vpqh.pdf)和[第 110 號決議](https://datafiles.chinhphu.vn/cpp/files/vbpq/2025/11/nq110cuaubtvqh.pdf)。個人 15.5M、每名扶養 6.2M，級距端點 10、30、60、100M，依序 5、10、20、30、35%。
+- [一般受僱費率](https://baohiemxahoi.gov.vn/tintuc/Pages/chinh-sach-ho-tro-nguoi-lao-dong-tu-quy-bhtn.aspx?CateID=0&ItemID=24900&OtItem=date) 社保、健保、失業險員工 8、1.5、1%，雇主 17.5、3、1%。[2026 七月基薪調整](https://xaydungchinhsach.chinhphu.vn/tu-1-7-nhieu-khoan-tro-cap-bhxh-thay-doi-the-nao-khi-luong-co-so-tang-119260523163024829.htm)使前兩項基數上限由 46.8M 變 50.6M。
+- [失業險上限](https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/12/217-vbhn-vpqh.signed.pdf)採區域最低薪資 20 倍，2025 依 NĐ 74/2024 為 4.96、4.41、3.86、3.45M，[2026 一月起](https://xaydungchinhsach.chinhphu.vn/nghi-dinh-so-293-2025-nd-cp-quy-dinh-muc-luong-toi-thieu-doi-voi-nguoi-lao-dong-lam-viec-theo-hop-dong-lao-dong-119251110172808433.htm)改為 5.31、4.73、4.14、3.70M。
+- 依家族 KNOWLEDGE-CALC-FINANCE 檢核金額與反推。整數欄用 text 和 numeric 鍵盤，先判完整字串，非法草稿保留。不可沿用到允許小數或千分位的欄位。回歸 1,5 整串貼上、失焦、停出結果與分享，再改 0 恢復。測試見 tools/verify.mjs。

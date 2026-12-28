@@ -2,15 +2,15 @@
 
 **Live App**: https://peterkuo.github.io/vn-gross-net/ · **Public Directory**: https://peterkuo.github.io/webApps/
 
-A 100% client-side, offline-capable Vietnam Gross ↔ Net salary calculator (`VN` region only). Computes statutory employee social insurance (**BHXH 8%**, **BHYT 1.5%**, **BHTN 1%**) with statutory/regional wage caps, family deductions (**11M VND** personal + **4.4M VND**/dependent), **7-tier progressive PIT (5%–35%)**, and estimated employer contributions (**21.5%**).
+A 100% client-side, offline-capable Vietnam Gross ↔ Net salary calculator (`VN` region only). Computes statutory employee social insurance (**BHXH 8%**, **BHYT 1.5%**, **BHTN 1%**) with statutory/regional wage caps, period-specific family deductions, progressive PIT and estimated employer contributions (**21.5%**).
 
-> **Disclaimer**: For local estimation reference only — not official tax, payroll, or legal advice. Models Vietnam 2025–2026 statutory rates: Decree 73/2024/NĐ-CP (base salary 2,340,000 VND → 46.8M BHXH/BHYT cap), Decree 74/2024/NĐ-CP (regional minimum wages I–IV → BHTN cap), Resolution 954/2020/UBTVQH14 (11M / 4.4M deductions), and the 7-tier PIT schedule.
+> For estimation only. Select 2025 (7 brackets, 11M + 4.4M per dependent) or the first or second half of 2026 (5 brackets, 15.5M + 6.2M per dependent). Standard insured resident employees only. See [assumptions and official sources](docs/KNOWLEDGE.md).
 
 ## Features
 
 - **Gross → Net & Net → Gross**: Switch direction in one tap with exact integer-VND inversion.
-- **Statutory & Regional Caps**: Supports **Region I (4.96M)**, **Region II (4.41M)**, **Region III (3.86M)**, and **Region IV (3.45M)** BHTN caps plus full salary or custom insurance base mode.
-- **7-Tier PIT & Employer Cost**: View per-bracket progressive PIT tax (5%–35%), stacked Net/Insurance/PIT composition bar, and estimated employer cost (21.5%).
+- BHXH and BHYT use a 46.8M base ceiling through June 2026 and 50.6M from July. BHTN uses 20 times the selected regional minimum. Each item is rounded to a whole đồng.
+- **Progressive PIT & Employer Cost**: View per-bracket progressive PIT tax (5%–35%), stacked Net/Insurance/PIT composition bar, and estimated employer cost (21.5%).
 - **100% Local & Offline**: All inputs and preferences stay in browser `localStorage` on your device. Zero tracking of inputs, zero runtime CDN dependencies.
 - **Languages**: Supports Vietnamese (`vi`) and English (`en`) UI per `(A)`-class region-specific rules (`VN`).
 

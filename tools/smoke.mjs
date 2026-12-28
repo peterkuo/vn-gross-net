@@ -2,7 +2,6 @@ import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { existsSync, readFileSync } from 'node:fs';
 import { extname } from 'node:path';
-import { pathToFileURL } from 'node:url';
 import { isAllowedPreviewFile } from './preview.mjs';
 
 const types = {
@@ -230,7 +229,8 @@ async function runBrowserSmoke() {
   await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
   const { port } = server.address();
   const url = `http://127.0.0.1:${port}/`;
-  const browser = await playwright.chromium.launch();
+  const browser = await playwright.chromium.launch(process.env.PLAYWRIGHT_CHANNEL === 'chrome' ? { channel: 'chrome' } : {});
+  await (await browser.newBrowserCDPSession()).send('Browser.setDownloadBehavior', { behavior: 'deny' });
   const failures = [];
   let checkedButtons = 0;
   let checkedLocales = 0;
@@ -266,7 +266,7 @@ async function runBrowserSmoke() {
       await attachListenerTracker(page);
       page.on('console', msg => { if (msg.type() === 'error') failures.push(`[offline] console.error: ${msg.text()}`); });
       page.on('pageerror', err => failures.push(`[offline] pageerror: ${err.message}`));
-      await page.goto(pathToFileURL(offlinePath).href, { waitUntil: 'load' });
+      await page.goto(offlinePath.href, { waitUntil: 'load' });
       const overflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1);
       if (overflow) failures.push('[offline] horizontal overflow detected');
       await checkVisibleButtonsLiveness(page, failures, 'offline-liveness');

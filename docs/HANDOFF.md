@@ -5,12 +5,12 @@
 - **Slug / Repo**：`vn-gross-net` / `peterkuo/vn-gross-net`（預計）
 - **地區分類**：**(A) 類硬法規／硬格式地區限定 App**，ISO 3166-1 alpha-2 地區代碼：**`VN`**（公開清單 `webApps` 標記 `data-region="VN"`）。
 - **語系政策**：Beta 期產品內文 UI 支援 `vi` + `en`（其餘首選語系自動回退 `en`）；`tools/directory-names.json` 已填齊全 18 語系簡短名稱並標明適用越南（VN）。
-- **目前版本**：`v001 · Beta`（`version.js` 為 `v001`，頁首低調純文字顯示 `v001 · Beta by TaiOne`）。
+- 目前本機 v003 · Beta，待獨立複驗。
 
 ## 檔案分工、資料保存與離線機制
-- `calc.js`：純計算引擎（Gross→Net、Net→Gross 二分精確反推、BHXH 8% / BHYT 1.5% / BHTN 1% 含上限、11M + 4.4M×受扶養人扣除、7 級 5%–35% 累進稅、雇主 21.5% 保險試算）。
+- `calc.js`：純計算引擎（Gross→Net、Net→Gross 二分精確反推、BHXH 8% / BHYT 1.5% / BHTN 1% 含上限、按期扶養扣除、7 或 5 級 5%–35% 累進稅、雇主 21.5% 保險試算）。
 - `locales.js`：`vi` / `en` 完整雙語文案與 `detectLanguage` 單一首選語系回退規則。
-- `app.js`：狀態綁定 `localStorage`（`vn-gross-net.state.v1` 含 `schemaVersion: 1`，皆包 `try/catch` 降級）、Top-Layer `#toast` (`popover="manual"`) 含 Reset 4.2 秒 Undo、主頁高動機分享鈕 `#shareBtn`（R053）、全頁全域錯誤邊界。
+- `app.js`：狀態綁定 `localStorage`（`vn-gross-net.state.v1` 含 `schemaVersion: 2`，皆包 `try/catch` 降級）、Top-Layer `#toast` (`popover="manual"`) 含 Reset 4.2 秒 Undo、主頁高動機分享鈕 `#shareBtn`（R053）、全頁全域錯誤邊界。
 - `offline.html`：由 `tools/prepare-preview.mjs` 自動建置之零 CDN 單檔離線版，僅保留 `#moreApps` 與 `#feedback` 兩組精確白名單外部連結，附完整 MIT License。
 
 ## 本機預覽、測試與發布指令
@@ -57,3 +57,10 @@ node C:\projects\webApp\webapp-kit\tools\stability-smoke.mjs vn-gross-net
 - **公關佇列**：已透過 `publish-app.mjs vn-gross-net --sync --queue` 投遞至 `webApps` 待合批收錄。
 
 - 2026-12-27 (v002): 依 R105/R154 補齊 `[hidden] { display: none !important; }` / `#toast:not(:popover-open):not(.show)` 防護，`stability-lint` 0 錯誤與 `stability-smoke` 8/8 通過。
+
+## v003 · Beta
+
+[核心任務與裝置矩陣](../tools/test-profile.json)（R219）。
+- VN-GROSS-NET-P0-001。2026 年 30M 月薪、無扶養人，投保全薪，稅額 635,000，實領 26,215,000。2025 同條件仍為 25,222,500。分期、官方原文與限制見 KNOWLEDGE.md。
+- 新試算採 2026 下半年，未分期的舊草稿保留 2025 舊口徑並提示確認。日期以越南時區判斷。數字欄採純數字，格式不支援、空白或超限時保留輸入、清空金額及禁止分享。
+- 驗證 node --test tools/verify.mjs。回歸需含上下半年、2025、扶養、四區、正反推、舊草稿、單檔、離線、雙頁衝突及逗號粘貼。未發布。

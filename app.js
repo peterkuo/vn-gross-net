@@ -19,6 +19,8 @@ const DEFAULT_STATE = Object.freeze({
   customInsBase: 5500000
 });
 
+let savedValue = null;
+let legacyPeriod = false;
 let state = loadState();
 let lastUndoSnapshot = null;
 let toastTimer = 0;
@@ -52,21 +54,35 @@ function showToast(message, options = {}) {
 function loadState() {
   try {
     const raw = localStorage.getItem(stateKey);
+    savedValue = raw;
     if (!raw) return normalizeConfig(DEFAULT_STATE);
     const parsed = JSON.parse(raw);
     if (!parsed || typeof parsed !== 'object') return normalizeConfig(DEFAULT_STATE);
-    return normalizeConfig(parsed);
+    legacyPeriod = !parsed.period || parsed.legacyPeriod === true;
+    return normalizeConfig({ ...parsed, period: parsed.period || '2025' });
   } catch {
     return normalizeConfig(DEFAULT_STATE);
   }
 }
 
 function saveState() {
-  try {
-    localStorage.setItem(stateKey, JSON.stringify({ ...state, schemaVersion: 1 }));
-  } catch {
-    // Ignore storage quota or private mode restrictions cleanly.
-  }
+  const value = JSON.stringify({ ...state, schemaVersion: 2, legacyPeriod });
+  const store = () => {
+    try {
+      if (localStorage.getItem(stateKey) !== savedValue) {
+        el('saveError').hidden = false;
+        return;
+      }
+      localStorage.setItem(stateKey, value);
+      savedValue = value;
+      el('saveError').hidden = true;
+    } catch {
+      el('saveError').hidden = false;
+    }
+  };
+  if (navigator.locks) {
+    navigator.locks.request(stateKey, store).catch(() => { el('saveError').hidden = false; });
+  } else store();
 }
 
 let choice = matchLanguage(new URLSearchParams(location.search).get('lang'));
@@ -194,17 +210,18 @@ function render() {
   state = res.config;
 
   const isNetToGross = state.direction === 'net-to-gross';
-  const totalDed = res.totalInsurance + res.pit;
-  const pct = res.gross > 0 ? (res.netRatio * 100).toFixed(1) : '100.0';
-
-  el('effRatePill').textContent = t.effRateText.replace('{pct}', pct);
+  const policyData = policy(state.period);
+  el('period').value = state.period;
+  el('expiry').hidden = Date.now() <= Date.parse(LAW_META.reviewDue + 'T23:59:59.999+07:00');
+  el('legacy').hidden = !legacyPeriod;
   el('heroLabel').textContent = isNetToGross ? t.heroLabelGross : t.heroLabelNet;
-  el('heroValue').textContent = formatVnd(isNetToGross ? res.gross : res.net);
-  el('heroSub').textContent = (isNetToGross ? t.heroSubNetToGross : t.heroSubGrossToNet)
-    .replace('{gross}', formatVnd(res.gross))
-    .replace('{net}', formatVnd(res.net))
-    .replace('{ded}', formatVnd(totalDed));
-
+  renderBoldText(document.querySelector('[data-text="rulesInsurance"]'), t.rulesInsurance
+    .replace('{cap}', formatVnd(policyData.cap))
+    .replace('{ui}', formatVnd(policyData.regional[state.region] * 20)));
+  renderBoldText(document.querySelector('[data-text="rulesPit"]'), t.rulesPit
+    .replace('{personal}', formatVnd(policyData.personal))
+    .replace('{dep}', formatVnd(policyData.dependent))
+    .replace('{count}', policyData.brackets.length));
   el('salaryLabel').textContent = isNetToGross ? t.salaryLabelNet : t.salaryLabelGross;
 
   for (const btn of document.querySelectorAll('[data-dir]')) {
@@ -214,6 +231,7 @@ function render() {
     btn.setAttribute('aria-pressed', String(Number(btn.dataset.preset) === state.salary));
   }
   for (const btn of document.querySelectorAll('[data-region-tier]')) {
+    btn.querySelector('small').textContent = (policyData.regional[btn.dataset.regionTier] / 1000000).toFixed(2) + 'M';
     btn.setAttribute('aria-pressed', String(Number(btn.dataset.regionTier) === state.region));
   }
   for (const btn of document.querySelectorAll('[data-ins-base]')) {
@@ -222,11 +240,12 @@ function render() {
 
   const salaryInput = el('salary');
   if (document.activeElement !== salaryInput) salaryInput.value = String(state.salary);
-  el('salaryEquiv').textContent = t.millionUnit.replace('{m}', formatMillion(state.salary));
+  el('salaryEquiv').textContent = res.error ? '' : t.millionUnit.replace('{m}', formatMillion(state.salary));
 
   const depInput = el('dependents');
   if (document.activeElement !== depInput) depInput.value = String(state.dependents);
-  el('depEquiv').textContent = t.depEquiv
+  el('depEquiv').textContent = res.error ? '' : t.depEquiv
+    .replace('{unit}', formatVnd(policyData.dependent))
     .replace('{n}', String(state.dependents))
     .replace('{amt}', formatVnd(res.dependentDeduction));
 
@@ -234,6 +253,38 @@ function render() {
   customRow.hidden = state.insBaseMode !== 'custom';
   const customInput = el('customIns');
   if (document.activeElement !== customInput) customInput.value = String(state.customInsBase);
+
+  el('shareBtn').disabled = Boolean(res.error);
+  el('problem').hidden = !res.error;
+  for (const [input, name] of [[salaryInput, 'salary'], [depInput, 'dependents'], [customInput, 'customInsBase']]) {
+    const bad = name === res.error || (name === 'salary' && res.error === 'unreachable');
+    input.setAttribute('aria-invalid', String(bad));
+    if (bad) input.setAttribute('aria-describedby', 'problem');
+    else input.removeAttribute('aria-describedby');
+  }
+  if (res.error) {
+    el('problem').textContent = res.error === 'unreachable'
+      ? t.unreachable.replace('{max}', formatVnd(res.maxNet))
+      : res.error === 'dependents' ? t.invalidDep : t.invalidMoney;
+    for (const id of ['rowGross','rowBhxh','rowBhyt','rowBhtn','rowInsTotal','rowPreTax','rowPersonalDed',
+      'rowDepDed','rowTaxable','rowPit','rowNet','empGross','empIns','empTotal','heroValue','heroSub','effRatePill']) {
+      el(id).textContent = '—';
+    }
+    for (const id of ['bhxhCapNote', 'bhytCapNote', 'bhtnCapNote']) el(id).hidden = true;
+    el('compSvg').replaceChildren();
+    el('pitTbody').replaceChildren();
+    return;
+  }
+  el('problem').textContent = '';
+  const totalDed = res.totalInsurance + res.pit;
+  const pct = res.gross > 0 ? (res.netRatio * 100).toFixed(1) : '0.0';
+
+  el('effRatePill').textContent = t.effRateText.replace('{pct}', pct);
+  el('heroValue').textContent = formatVnd(isNetToGross ? res.gross : res.net);
+  el('heroSub').textContent = (isNetToGross ? t.heroSubNetToGross : t.heroSubGrossToNet)
+    .replace('{gross}', formatVnd(res.gross))
+    .replace('{net}', formatVnd(res.net))
+    .replace('{ded}', formatVnd(totalDed));
 
   // Breakdown rows
   el('rowGross').textContent = formatVnd(res.gross);
@@ -252,7 +303,7 @@ function render() {
   el('rowPit').textContent = formatNegVnd(res.pit);
   el('rowNet').textContent = formatVnd(res.net);
 
-  // 7-tier PIT table
+  // PIT table for the selected salary period
   const tbody = el('pitTbody');
   const rowsFrag = document.createDocumentFragment();
   for (const tier of res.pitTiers) {
@@ -279,7 +330,12 @@ function render() {
   renderCompositionBar(res);
 }
 
-// Event wiring
+el('period').onchange = event => {
+  state.period = event.target.value;
+  legacyPeriod = false;
+  saveState();
+  render();
+};
 for (const btn of document.querySelectorAll('[data-dir]')) {
   btn.onclick = () => {
     state = normalizeConfig({ ...state, direction: btn.dataset.dir });
@@ -318,11 +374,18 @@ function updateSalary(next) {
   render();
 }
 
-el('salaryDown').onclick = () => updateSalary(Math.max(0, state.salary - 1000000));
-el('salaryUp').onclick = () => updateSalary(state.salary + 1000000);
+el('salaryDown').onclick = () => {
+  const n = state.salary;
+  if (!Number.isInteger(n)) return;
+  updateSalary(Math.max(0, state.salary - 1000000));
+};
+el('salaryUp').onclick = () => {
+  const n = state.salary;
+  if (!Number.isInteger(n)) return;
+  updateSalary(Number(state.salary) + 1000000);
+};
 el('salary').oninput = () => {
-  const v = Number(el('salary').value);
-  if (Number.isFinite(v) && v >= 0) updateSalary(v);
+  updateSalary(el('salary').value);
 };
 el('salary').onblur = () => { el('salary').value = String(state.salary); };
 
@@ -332,11 +395,18 @@ function updateDependents(next) {
   render();
 }
 
-el('dependentsDown').onclick = () => updateDependents(Math.max(0, state.dependents - 1));
-el('dependentsUp').onclick = () => updateDependents(Math.min(20, state.dependents + 1));
+el('dependentsDown').onclick = () => {
+  const n = state.dependents;
+  if (!Number.isInteger(n)) return;
+  updateDependents(Math.max(0, state.dependents - 1));
+};
+el('dependentsUp').onclick = () => {
+  const n = state.dependents;
+  if (!Number.isInteger(n)) return;
+  updateDependents(Math.min(20, Number(state.dependents) + 1));
+};
 el('dependents').oninput = () => {
-  const v = Number(el('dependents').value);
-  if (Number.isFinite(v) && v >= 0) updateDependents(v);
+  updateDependents(el('dependents').value);
 };
 el('dependents').onblur = () => { el('dependents').value = String(state.dependents); };
 
@@ -346,11 +416,18 @@ function updateCustomIns(next) {
   render();
 }
 
-el('customInsDown').onclick = () => updateCustomIns(Math.max(0, state.customInsBase - 500000));
-el('customInsUp').onclick = () => updateCustomIns(state.customInsBase + 500000);
+el('customInsDown').onclick = () => {
+  const n = state.customInsBase;
+  if (!Number.isInteger(n)) return;
+  updateCustomIns(Math.max(0, state.customInsBase - 500000));
+};
+el('customInsUp').onclick = () => {
+  const n = state.customInsBase;
+  if (!Number.isInteger(n)) return;
+  updateCustomIns(Number(state.customInsBase) + 500000);
+};
 el('customIns').oninput = () => {
-  const v = Number(el('customIns').value);
-  if (Number.isFinite(v) && v >= 0) updateCustomIns(v);
+  updateCustomIns(el('customIns').value);
 };
 el('customIns').onblur = () => { el('customIns').value = String(state.customInsBase); };
 
@@ -358,8 +435,9 @@ el('shareBtn').onclick = async () => {
   const code = currentLang();
   const t = messages[code];
   const res = calculateSalary(state);
+  if (res.error) return;
   const romans = { 1: 'I', 2: 'II', 3: 'III', 4: 'IV' };
-  const text = t.summaryTemplate
+  const text = t.period + ' · ' + el('period').selectedOptions[0].textContent + '\n' + t.summaryTemplate
     .replace('{dir}', state.direction === 'net-to-gross' ? t.dirNetToGross : t.dirGrossToNet)
     .replace('{reg}', romans[state.region])
     .replace('{gross}', formatVnd(res.gross))
@@ -378,19 +456,28 @@ el('shareBtn').onclick = async () => {
     }
   }
   try {
-    if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
-      await navigator.clipboard.writeText(text);
-      showToast(t.copied);
-    } else {
-      showToast(t.shareFailed);
-    }
+    await navigator.clipboard.writeText(text);
+    showToast(t.copied);
   } catch {
-    showToast(t.shareFailed);
+    const scratch = document.createElement('textarea');
+    scratch.value = text;
+    scratch.setAttribute('readonly', '');
+    document.body.append(scratch);
+    scratch.select();
+    try {
+      showToast(document.execCommand('copy') ? t.copied : t.shareFailed);
+    } catch {
+      showToast(t.shareFailed);
+    } finally {
+      scratch.remove();
+      el('shareBtn').focus();
+    }
   }
 };
 
 el('resetBtn').onclick = () => {
-  lastUndoSnapshot = { ...state };
+  lastUndoSnapshot = { ...state, legacyPeriod };
+  legacyPeriod = false;
   state = normalizeConfig(DEFAULT_STATE);
   saveState();
   render();
@@ -399,6 +486,7 @@ el('resetBtn').onclick = () => {
 
 undoBtn.onclick = () => {
   if (!lastUndoSnapshot) return;
+  legacyPeriod = lastUndoSnapshot.legacyPeriod;
   state = normalizeConfig(lastUndoSnapshot);
   lastUndoSnapshot = null;
   saveState();
