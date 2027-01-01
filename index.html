@@ -17,6 +17,8 @@
   <link rel="stylesheet" href="./style.css">
   <script defer src="./version.js"></script>
   <script defer src="./locales.js"></script>
+  <script defer src="./calc-kit.js"></script>
+  <script defer src="./calc-descriptor.js"></script>
   <script defer src="./calc.js"></script>
   <script defer src="./app.js"></script>
   <script defer src="./site.js"></script>
@@ -69,7 +71,7 @@
       </div>
       <span id="problem" role="alert" hidden></span>
       <div class="comp-wrap">
-        <svg id="compSvg" viewBox="0 0 600 18" role="img" aria-label="Salary composition bar"></svg>
+        <svg id="compSvg" viewBox="0 0 600 18" preserveAspectRatio="none" role="img" aria-label="Salary composition bar"></svg>
         <div class="legend" dir="ltr">
           <span class="leg-item"><i class="swatch swatch-net"></i><span data-text="legendNet">Net</span></span>
           <span class="leg-item"><i class="swatch swatch-ins"></i><span data-text="legendIns">Insurance</span></span>

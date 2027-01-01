@@ -31,6 +31,10 @@
 ## 📥 第四層：近期討論收件區（待壓縮）
 
 - `2026-12-27`｜Phase 2 `v001 · Beta` 首版開發完成並依 GH 單線解耦規範本機提交待發布。
+- `2027-01-01`｜**A 軌 `calculator-kit` 同位取代完成（`v005 · Beta`）**：以純資料 `tools/calculator-kit/descriptor.json`（407 節點、深度 ≤ 30、零浮點 BigInt）與獨立 `tools/oracles/index.json`（12 筆）編譯產出 `calc-kit.js` / `calc-descriptor.js`；`calc.js` 改為零重複公式的薄 UMD 包裝器並完整保留既有匯出介面。實測 10,000 組三方對拍（舊引擎 × 新引擎 × 獨立 Oracle）`100%` 零差異、`40,000` 不變量全過、5/5 突變攔截、雙向遷移回退（`v1 → v005 → v004 → v005`）零遺失。
+  - **純 DAG `Net → Gross` 技巧**：越南 3 段社保上限（`cap1`, `cap2`）＋ 5/7 級累進稅為分段線性且三項保費跳升餘數（`mod 200`：`{19,44,69,94,119,144,169,194}` / `{34,100,167}` / `{50,150}`）彼此互斥，故 `net(gross)` 嚴格單調不遞減且步長 ∈ `{0, 1}`；先以連續分段線性反推 `g0`（60,000 組實測誤差 ∈ `[-2, +1]`），再平行評估 `[-4..+3]` 8 候選並以共享二元樹取最小命中 `gross`，精確至 1 ₫ 且不超 `maxDagDepth = 32`。
+  - **順手修補**：合併遠端 `origin/main`（`v004` `#helpShareApp`、`history/v003.html`）並將 `#helpShareApp` 內違規 R099/R143 的 `window.prompt` 改為 `execCommand('copy')` + Toast；修正 `<svg id="compSvg">` 缺少 `preserveAspectRatio="none"` 導致右側留灰邊問題；手機 `≤600px` 6 顆月薪快捷鍵改為 3×2 網格；`#undoBtn` 補齊 `44px` 最小熱區；`gross === 0` 時實領率膠囊顯示 `—`。
+  - **未延期覆核日**：保留 `LAW_META.reviewDue = '2026-12-31'`，故 `2027-01-01` 起頁面誠實顯示 2026 費率到期提醒 `#expiry`（待官方確認 2027 稅制後另案更新）。
 
 ## 領域與參考關係
 

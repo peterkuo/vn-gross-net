@@ -64,3 +64,18 @@ node C:\projects\webApp\webapp-kit\tools\stability-smoke.mjs vn-gross-net
 - VN-GROSS-NET-P0-001。2026 年 30M 月薪、無扶養人，投保全薪，稅額 635,000，實領 26,215,000。2025 同條件仍為 25,222,500。分期、官方原文與限制見 KNOWLEDGE.md。
 - 新試算採 2026 下半年，未分期的舊草稿保留 2025 舊口徑並提示確認。日期以越南時區判斷。數字欄採純數字，格式不支援、空白或超限時保留輸入、清空金額及禁止分享。
 - 驗證 node --test tools/verify.mjs。回歸需含上下半年、2025、扶養、四區、正反推、舊草稿、單檔、離線、雙頁衝突及逗號粘貼。未發布。
+
+## v005 · Beta（A 軌 `calculator-kit` 同位取代完成）
+
+- **合併與基準**：已先合併 `origin/main`（`b709adc` v004、`f1ea088` `?` 彈窗 `#helpShareApp`、`history/v003.html`），保留本地 `8436cae`（`docs/LAW-SPEC.md` `R0-VERIFIED`）。
+- **單一計算核心**：依 `docs/LAW-SPEC.md` 與 `docs/KNOWLEDGE.md` 建立純資料 `tools/calculator-kit/descriptor.json`（407 節點、深度 ≤ 30、3 個 `ruleSets`：`vn-2025` / `vn-2026h1` / `vn-2026h2`）與獨立 `tools/oracles/index.json`（12 筆獨立案例＋R230 probes），編譯產出 `calc-kit.js`、`calc-descriptor.js`、`tools/batch-profile.json`、`tools/batch-probes.mjs` 與鎖檔。`calc.js` 改為薄 UMD 包裝器，零重複公式並保留既有匯出介面。
+- **Parity Matrix（零閹割）**：`VN-GN-01`~`09` 全部 `preserved` 或 `improved`（含 `2025`/`2026H1`/`2026H2` 分期、四區上限、自訂投保基數、5/7 級 PIT 明細、精確 `Net→Gross` 反推、雇主 21.5%、純數字驗證、`vn-gross-net.state.v1` 無損遷移與回退、`#helpShareApp`、雙導流與離線單檔）。
+- **順手品質打磨**：`#helpShareApp` 移除違規 `window.prompt` 改用 `execCommand('copy')` + Toast；`<svg id="compSvg">` 補 `preserveAspectRatio="none"` 消除右側灰邊；手機 `≤600px` 快捷金額改 3×2 網格；`#undoBtn` 補 `44px` 熱區；`gross === 0` 實領率顯示 `—`。
+- **驗收結果**：
+  - `check-law-spec.mjs vn-gross-net --require-r0-verified`：PASS（`R0-VERIFIED`）
+  - 三方對拍（舊引擎 × 新引擎 × 獨立 Oracle）：**10,000 / 10,000 matched**、12/12 Oracle、40,000/40,000 不變量、0 退步／未決差異
+  - 狀態遷移與回退演練（`v1 → v005 → v004 → v005`）：PASS；突變測試：`5/5` 攔截
+  - `node --test tools/verify.mjs`：24/24 PASS
+  - `verify-calc-app.mjs vn-gross-net --require-law-spec --smoke`：PASS（`stability-lint --strict` 0 error / 0 warn、`stability-smoke` 8/8 gates、R230 5/5 checks、byte-parity 一致）
+  - `cdp-capture.mjs` 5 視窗（1280×800、390×844、844×390、offline、print）：0 水平溢位
+- **備註**：保留 `docs/REVIEW.md`（原本即為未追蹤評審報告，未擅自刪除）；`LAW_META.reviewDue` 維持 `'2026-12-31'`，待官方公布 2027 制度後另案覆核。

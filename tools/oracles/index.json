@@ -1,0 +1,562 @@
+{
+  "schemaVersion": "1.0.0",
+  "appId": "vn-gross-net",
+  "cases": [
+    {
+      "id": "VN-GN-2026-CASE1-15M-0DEP",
+      "kind": "normal",
+      "origin": "official-example",
+      "ruleVersion": "vn-2026h2",
+      "evaluationDate": "2026-08-01",
+      "sourceRefs": [
+        "S1:gdt.gov.vn",
+        "S2:baohiemxahoi.gov.vn",
+        "LAW-SPEC#Case1"
+      ],
+      "input": {
+        "direction": "gross-to-net",
+        "salary": "15000000",
+        "dependents": "0",
+        "region": "1",
+        "insBaseMode": "full",
+        "customInsBase": "5500000"
+      },
+      "expected": {
+        "totalInsurance": "1575000",
+        "taxableIncome": "0",
+        "pit": "0",
+        "net": "13425000"
+      },
+      "derivation": [
+        "ins = 15,000,000 * (8% + 1.5% + 1%) = 1,575,000 VND",
+        "taxable = max(0, 15,000,000 - 1,575,000 - 15,500,000) = 0 -> PIT = 0",
+        "net = 15,000,000 - 1,575,000 = 13,425,000 VND"
+      ]
+    },
+    {
+      "id": "VN-GN-2026-CASE2-30M-0DEP",
+      "kind": "normal",
+      "origin": "official-example",
+      "ruleVersion": "vn-2026h2",
+      "evaluationDate": "2026-08-01",
+      "sourceRefs": [
+        "S1:112/VBHN-VPQH",
+        "NQ-110/2025/UBTVQH15",
+        "LAW-SPEC#Case2"
+      ],
+      "input": {
+        "direction": "gross-to-net",
+        "salary": "30000000",
+        "dependents": "0",
+        "region": "1",
+        "insBaseMode": "full",
+        "customInsBase": "5500000"
+      },
+      "expected": {
+        "totalInsurance": "3150000",
+        "taxableIncome": "11350000",
+        "pit": "635000",
+        "net": "26215000",
+        "employerInsurance": "6450000"
+      },
+      "derivation": [
+        "ins = 30,000,000 * 10.5% = 3,150,000 VND",
+        "taxable = 30,000,000 - 3,150,000 - 15,500,000 = 11,350,000 VND",
+        "pit = 10,000,000 * 5% + 1,350,000 * 10% = 500,000 + 135,000 = 635,000 VND",
+        "net = 26,850,000 - 635,000 = 26,215,000 VND"
+      ]
+    },
+    {
+      "id": "VN-GN-2026-CASE3-45M-1DEP",
+      "kind": "normal",
+      "origin": "official-example",
+      "ruleVersion": "vn-2026h2",
+      "evaluationDate": "2026-08-01",
+      "sourceRefs": [
+        "S1:112/VBHN-VPQH",
+        "LAW-SPEC#Case3"
+      ],
+      "input": {
+        "direction": "gross-to-net",
+        "salary": "45000000",
+        "dependents": "1",
+        "region": "1",
+        "insBaseMode": "full",
+        "customInsBase": "5500000"
+      },
+      "expected": {
+        "totalInsurance": "4725000",
+        "dependentDeduction": "6200000",
+        "taxableIncome": "18575000",
+        "pit": "1357500",
+        "net": "38917500"
+      },
+      "derivation": [
+        "ins = 45,000,000 * 10.5% = 4,725,000 VND",
+        "taxable = 45,000,000 - 4,725,000 - 15,500,000 - 6,200,000 = 18,575,000 VND",
+        "pit = 500,000 + 8,575,000 * 10% = 1,357,500 VND",
+        "net = 40,275,000 - 1,357,500 = 38,917,500 VND"
+      ]
+    },
+    {
+      "id": "VN-GN-2026-CASE4-20M-1DEP",
+      "kind": "normal",
+      "origin": "official-example",
+      "ruleVersion": "vn-2026h2",
+      "evaluationDate": "2026-08-01",
+      "sourceRefs": [
+        "S1:112/VBHN-VPQH",
+        "LAW-SPEC#Case4"
+      ],
+      "input": {
+        "direction": "gross-to-net",
+        "salary": "20000000",
+        "dependents": "1",
+        "region": "1",
+        "insBaseMode": "full",
+        "customInsBase": "5500000"
+      },
+      "expected": {
+        "totalInsurance": "2100000",
+        "taxableIncome": "0",
+        "pit": "0",
+        "net": "17900000"
+      },
+      "derivation": [
+        "ins = 20,000,000 * 10.5% = 2,100,000 VND",
+        "deduction = 15,500,000 + 6,200,000 = 21,700,000 > preTax 17,900,000 -> PIT = 0",
+        "net = 17,900,000 VND"
+      ]
+    },
+    {
+      "id": "VN-GN-2026-CASE5-25M-0DEP",
+      "kind": "normal",
+      "origin": "official-example",
+      "ruleVersion": "vn-2026h2",
+      "evaluationDate": "2026-08-01",
+      "sourceRefs": [
+        "S1:112/VBHN-VPQH",
+        "LAW-SPEC#Case5"
+      ],
+      "input": {
+        "direction": "gross-to-net",
+        "salary": "25000000",
+        "dependents": "0",
+        "region": "1",
+        "insBaseMode": "full",
+        "customInsBase": "5500000"
+      },
+      "expected": {
+        "totalInsurance": "2625000",
+        "taxableIncome": "6875000",
+        "pit": "343750",
+        "net": "22031250"
+      },
+      "derivation": [
+        "ins = 25,000,000 * 10.5% = 2,625,000 VND",
+        "taxable = 25,000,000 - 2,625,000 - 15,500,000 = 6,875,000 VND",
+        "pit = 6,875,000 * 5% = 343,750 VND",
+        "net = 22,375,000 - 343,750 = 22,031,250 VND"
+      ]
+    },
+    {
+      "id": "VN-GN-2026H2-CAP-120M-R1",
+      "kind": "boundary",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "vn-2026h2",
+      "evaluationDate": "2026-08-01",
+      "sourceRefs": [
+        "ND-161/2026/ND-CP",
+        "ND-293/2025/ND-CP"
+      ],
+      "input": {
+        "direction": "gross-to-net",
+        "salary": "120000000",
+        "dependents": "0",
+        "region": "1",
+        "insBaseMode": "full",
+        "customInsBase": "5500000"
+      },
+      "expected": {
+        "bhxh": "4048000",
+        "bhyt": "759000",
+        "bhtn": "1062000",
+        "totalInsurance": "5869000",
+        "taxableIncome": "98631000",
+        "pit": "20089300",
+        "net": "94041700"
+      },
+      "derivation": [
+        "2026H2 BHXH/BHYT cap = 50,600,000 -> BHXH 4,048,000 + BHYT 759,000",
+        "2026 Region I BHTN cap = 20 * 5,310,000 = 106,200,000 -> BHTN 1,062,000",
+        "totalInsurance = 5,869,000; taxable = 120,000,000 - 5,869,000 - 15,500,000 = 98,631,000",
+        "pit = 8,500,000 + (98,631,000 - 60,000,000) * 30% = 20,089,300; net = 94,041,700"
+      ]
+    },
+    {
+      "id": "VN-GN-2026H1-CAP-120M-R1",
+      "kind": "boundary",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "vn-2026h1",
+      "evaluationDate": "2026-03-01",
+      "sourceRefs": [
+        "ND-73/2024/ND-CP",
+        "ND-293/2025/ND-CP"
+      ],
+      "input": {
+        "direction": "gross-to-net",
+        "salary": "120000000",
+        "dependents": "0",
+        "region": "1",
+        "insBaseMode": "full",
+        "customInsBase": "5500000"
+      },
+      "expected": {
+        "bhxh": "3744000",
+        "bhyt": "702000",
+        "bhtn": "1062000",
+        "totalInsurance": "5508000",
+        "pit": "20197600",
+        "net": "94294400"
+      },
+      "derivation": [
+        "2026H1 BHXH/BHYT cap = 46,800,000 -> BHXH 3,744,000 + BHYT 702,000",
+        "2026 Region I BHTN cap = 106,200,000 -> BHTN 1,062,000; total = 5,508,000",
+        "taxable = 98,992,000 -> PIT = 8,500,000 + 38,992,000 * 30% = 20,197,600; net = 94,294,400"
+      ]
+    },
+    {
+      "id": "VN-GN-2025-30M-0DEP",
+      "kind": "historical",
+      "origin": "historical-regression",
+      "ruleVersion": "vn-2025",
+      "evaluationDate": "2025-06-01",
+      "sourceRefs": [
+        "NQ-954/2020/UBTVQH14",
+        "58648-1-20251283-VBHN-VPQH"
+      ],
+      "input": {
+        "direction": "gross-to-net",
+        "salary": "30000000",
+        "dependents": "0",
+        "region": "1",
+        "insBaseMode": "full",
+        "customInsBase": "5500000"
+      },
+      "expected": {
+        "totalInsurance": "3150000",
+        "personalDeduction": "11000000",
+        "taxableIncome": "15850000",
+        "pit": "1627500",
+        "net": "25222500"
+      },
+      "derivation": [
+        "2025 personal deduction 11,000,000 -> taxable 15,850,000",
+        "7-tier PIT: 5M*5% + 5M*10% + 5.85M*15% = 250,000 + 500,000 + 877,500 = 1,627,500",
+        "net = 26,850,000 - 1,627,500 = 25,222,500"
+      ]
+    },
+    {
+      "id": "VN-GN-2025-CAP-120M-R1-1DEP",
+      "kind": "boundary",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "vn-2025",
+      "evaluationDate": "2025-06-01",
+      "sourceRefs": [
+        "ND-73/2024/ND-CP",
+        "ND-74/2024/ND-CP",
+        "NQ-954/2020/UBTVQH14"
+      ],
+      "input": {
+        "direction": "gross-to-net",
+        "salary": "120000000",
+        "dependents": "1",
+        "region": "1",
+        "insBaseMode": "full",
+        "customInsBase": "5500000"
+      },
+      "expected": {
+        "bhxh": "3744000",
+        "bhyt": "702000",
+        "bhtn": "992000",
+        "totalInsurance": "5438000",
+        "taxableIncome": "99162000",
+        "pit": "24856700",
+        "net": "89705300"
+      },
+      "derivation": [
+        "2025 caps: BHXH/BHYT 46.8M (3,744k + 702k), BHTN 99.2M (992k) -> total 5,438,000",
+        "taxable = 120,000,000 - 5,438,000 - 11,000,000 - 4,400,000 = 99,162,000",
+        "7-tier PIT = 18,150,000 + 19,162,000 * 35% = 24,856,700; net = 89,705,300"
+      ]
+    },
+    {
+      "id": "VN-GN-2026H2-REVERSE-30M",
+      "kind": "inverse",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "vn-2026h2",
+      "evaluationDate": "2026-08-01",
+      "sourceRefs": [
+        "S1:112/VBHN-VPQH",
+        "S2:baohiemxahoi.gov.vn"
+      ],
+      "input": {
+        "direction": "net-to-gross",
+        "salary": "26215000",
+        "dependents": "0",
+        "region": "1",
+        "insBaseMode": "full",
+        "customInsBase": "5500000"
+      },
+      "expected": {
+        "gross": "30000000",
+        "net": "26215000",
+        "pit": "635000",
+        "totalInsurance": "3150000"
+      },
+      "derivation": [
+        "Exact inverse of VN-GN-2026-CASE2-30M-0DEP: net 26,215,000 -> gross 30,000,000"
+      ]
+    },
+    {
+      "id": "VN-GN-2026H2-CUSTOM-INS",
+      "kind": "custom-base",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "vn-2026h2",
+      "evaluationDate": "2026-08-01",
+      "sourceRefs": [
+        "S2:baohiemxahoi.gov.vn"
+      ],
+      "input": {
+        "direction": "gross-to-net",
+        "salary": "30000000",
+        "dependents": "0",
+        "region": "1",
+        "insBaseMode": "custom",
+        "customInsBase": "5500000"
+      },
+      "expected": {
+        "insBase": "5500000",
+        "bhxh": "440000",
+        "bhyt": "82500",
+        "bhtn": "55000",
+        "totalInsurance": "577500",
+        "pit": "892250",
+        "net": "28530250"
+      },
+      "derivation": [
+        "Custom base 5,500,000: BHXH 440,000 + BHYT 82,500 + BHTN 55,000 = 577,500",
+        "taxable = 30,000,000 - 577,500 - 15,500,000 = 13,922,500",
+        "pit = 500,000 + 3,922,500 * 10% = 892,250; net = 28,530,250"
+      ]
+    },
+    {
+      "id": "VN-GN-2026H2-REGION4-CAP",
+      "kind": "boundary",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "vn-2026h2",
+      "evaluationDate": "2026-08-01",
+      "sourceRefs": [
+        "ND-293/2025/ND-CP"
+      ],
+      "input": {
+        "direction": "gross-to-net",
+        "salary": "120000000",
+        "dependents": "0",
+        "region": "4",
+        "insBaseMode": "full",
+        "customInsBase": "5500000"
+      },
+      "expected": {
+        "bhtnCap": "74000000",
+        "bhtn": "740000",
+        "net": "94267100"
+      },
+      "derivation": [
+        "Region IV min wage 2026 = 3,700,000 -> 20x BHTN cap = 74,000,000 -> BHTN = 740,000"
+      ]
+    }
+  ],
+  "r230Probes": {
+    "amount": {
+      "basis": "VN-GN-AMOUNT-001: Digits-only integer VND 0..1,000,000,000 (no grouping allowed per KNOWLEDGE.md)",
+      "digits": 0,
+      "decimal": ".",
+      "allowGrouping": false,
+      "signed": false,
+      "empty": null,
+      "zero": 0,
+      "max": "1000000000",
+      "grouped": [
+        "10,000,000",
+        null
+      ],
+      "extra": [
+        [
+          "1,5",
+          null
+        ],
+        [
+          "1.000",
+          null
+        ],
+        [
+          "1 000",
+          null
+        ],
+        [
+          "-1",
+          null
+        ],
+        [
+          "1000000001",
+          null
+        ],
+        [
+          "１５００００００",
+          15000000
+        ]
+      ]
+    },
+    "fields": {
+      "salaryField": {
+        "basis": "VN-GN-FIELD-001: Invalid salary retracts net and recovers cleanly",
+        "field": "salary",
+        "outputId": "net",
+        "evaluationDate": "2026-08-01",
+        "valid": [
+          "30000000",
+          26215000
+        ],
+        "cases": [
+          [
+            "",
+            null
+          ],
+          [
+            " ",
+            null
+          ],
+          [
+            "1,5",
+            null
+          ],
+          [
+            "1.000",
+            null
+          ],
+          [
+            "-100",
+            null
+          ],
+          [
+            "1000000001",
+            null
+          ],
+          [
+            "0",
+            0
+          ],
+          [
+            "30000000",
+            26215000
+          ]
+        ]
+      }
+    },
+    "boundaries": {
+      "pitBracket10MBoundary": {
+        "basis": "VN-GN-PIT-2026-10M-KNOT: 2026 5% -> 10% bracket boundary at taxable 10,000,000 VND",
+        "field": "salary",
+        "outputId": "pit",
+        "evaluationDate": "2026-08-01",
+        "before": [
+          "28491619",
+          500000
+        ],
+        "at": [
+          "28491620",
+          500000
+        ],
+        "after": [
+          "28491621",
+          500000
+        ]
+      },
+      "july2026CapTransition": {
+        "basis": "VN-GN-2026H2-CAP-TRANSITION: BHXH/BHYT cap rises from 46.8M (2026-06-30) to 50.6M (2026-07-01)",
+        "field": "salary",
+        "outputId": "bhxh",
+        "before": [
+          {
+            "evaluationDate": "2026-06-30",
+            "salary": "60000000"
+          },
+          3744000
+        ],
+        "at": [
+          {
+            "evaluationDate": "2026-07-01",
+            "salary": "60000000"
+          },
+          4048000
+        ],
+        "after": [
+          {
+            "evaluationDate": "2026-08-01",
+            "salary": "60000000"
+          },
+          4048000
+        ]
+      }
+    },
+    "inverses": {
+      "vnNetToGrossInverse": {
+        "basis": "VN-GN-INVERSE-001: 2026H2 Region I 0-dep exact discrete Net -> Gross round-trip & ceiling guard",
+        "targetField": "salary",
+        "solvedOutputId": "gross",
+        "forwardField": "salary",
+        "forwardOutputId": "net",
+        "evaluationDate": "2026-08-01",
+        "basePatch": {
+          "direction": "net-to-gross",
+          "dependents": "0",
+          "region": "1",
+          "insBaseMode": "full",
+          "customInsBase": "5500000"
+        },
+        "forwardPatch": {
+          "direction": "gross-to-net",
+          "dependents": "0",
+          "region": "1",
+          "insBaseMode": "full",
+          "customInsBase": "5500000"
+        },
+        "min": 0,
+        "max": 666110150,
+        "unit": 1,
+        "extreme": 700000000,
+        "tolerance": 0,
+        "extra": [
+          1,
+          100,
+          1000000,
+          13425000,
+          26215000
+        ],
+        "answers": {
+          "0": 0,
+          "1": 1,
+          "100": 112,
+          "1000000": 1117318,
+          "13425000": 15000000,
+          "26215000": 30000000,
+          "666110149": 999999998,
+          "666110150": 1000000000,
+          "666110151": null,
+          "700000000": null
+        }
+      }
+    }
+  }
+}

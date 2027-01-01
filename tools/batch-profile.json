@@ -1,0 +1,49 @@
+{
+  "version": "1.0.0",
+  "sourceVersion": "calculator-kit-1.1.0",
+  "shared": [
+    "calc-kit.js",
+    "tools/calculator-kit/calc-kit.css",
+    "tools/calculator-kit/runtime/json-schema-check.mjs",
+    "tools/calculator-kit/runtime/numeric.mjs",
+    "tools/calculator-kit/runtime/calendar.mjs",
+    "tools/calculator-kit/runtime/guardrails.mjs",
+    "tools/calculator-kit/runtime/primitives.mjs",
+    "tools/calculator-kit/runtime/validate.mjs",
+    "tools/calculator-kit/runtime/engine.mjs",
+    "tools/calculator-kit/runtime/runtime-ui.mjs"
+  ],
+  "artifacts": [
+    "calc-descriptor.js",
+    "tools/calculator-kit/descriptor.json",
+    "tools/calculator-kit/calculator-kit.lock.json",
+    "tools/oracles/index.json"
+  ],
+  "checks": {
+    "amountInput": {
+      "kind": "amount",
+      "basis": "VN-GN-AMOUNT-001: Digits-only integer VND 0..1,000,000,000 (no grouping allowed per KNOWLEDGE.md)",
+      "regional": true
+    },
+    "salaryField": {
+      "kind": "field",
+      "basis": "VN-GN-FIELD-001: Invalid salary retracts net and recovers cleanly",
+      "regional": true
+    },
+    "pitBracket10MBoundary": {
+      "kind": "boundary",
+      "basis": "VN-GN-PIT-2026-10M-KNOT: 2026 5% -> 10% bracket boundary at taxable 10,000,000 VND",
+      "regional": true
+    },
+    "july2026CapTransition": {
+      "kind": "boundary",
+      "basis": "VN-GN-2026H2-CAP-TRANSITION: BHXH/BHYT cap rises from 46.8M (2026-06-30) to 50.6M (2026-07-01)",
+      "regional": true
+    },
+    "vnNetToGrossInverse": {
+      "kind": "inverse",
+      "basis": "VN-GN-INVERSE-001: 2026H2 Region I 0-dep exact discrete Net -> Gross round-trip & ceiling guard",
+      "regional": true
+    }
+  }
+}

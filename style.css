@@ -565,6 +565,8 @@ p { margin-top: .25rem }
 
 #offline { display: block; margin-top: 1rem; text-align: center; text-decoration: none }
 footer { border-top: 1px solid #d3d3c9; margin-top: 1.5rem; padding-top: 1rem; font-size: .92rem }
+.help-share-row { margin: 0 0 .75rem }
+.help-share-app { min-height: 44px; padding: 8px 14px; border-radius: 11px; background: var(--soft); color: var(--ink); font-weight: 600 }
 .footer-links { display: flex; flex-direction: column; align-items: flex-start; gap: .25rem }
 .footer-links a { min-height: 44px; display: inline-flex; align-items: center }
 footer a, summary { color: var(--accent); cursor: pointer }
@@ -620,8 +622,8 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere }
 #undoBtn[hidden] { display: none }
 #undoBtn {
   min-width: auto;
-  min-height: 36px;
-  padding: 4px 12px;
+  min-height: 44px;
+  padding: 6px 14px;
   border-radius: 999px;
   background: var(--surface);
   color: var(--ink);
@@ -654,4 +656,9 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere }
 @media (max-width: 600px) {
   :root { --top-gap: 10px }
   #heroValue { font-size: clamp(1.6rem, 7vw, 2rem) }
+  .preset-row {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .pill-sm { flex: none; min-width: 0 }
 }

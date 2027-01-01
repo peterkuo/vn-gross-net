@@ -277,9 +277,9 @@ function render() {
   }
   el('problem').textContent = '';
   const totalDed = res.totalInsurance + res.pit;
-  const pct = res.gross > 0 ? (res.netRatio * 100).toFixed(1) : '0.0';
+  const pct = res.gross > 0 ? (res.netRatio * 100).toFixed(1) : null;
 
-  el('effRatePill').textContent = t.effRateText.replace('{pct}', pct);
+  el('effRatePill').textContent = pct !== null ? t.effRateText.replace('{pct}', pct) : '—';
   el('heroValue').textContent = formatVnd(isNetToGross ? res.gross : res.net);
   el('heroSub').textContent = (isNetToGross ? t.heroSubNetToGross : t.heroSubGrossToNet)
     .replace('{gross}', formatVnd(res.gross))
@@ -526,11 +526,29 @@ translate();
   if (!b || b.dataset.boundShareApp) return;
   b.dataset.boundShareApp = '1';
   b.addEventListener('click', async () => {
+    const t = messages[currentLang()];
     const u = (location.protocol === 'http:' || location.protocol === 'https:') ? (location.origin + location.pathname) : location.href;
     const title = document.title || '';
     try {
       if (navigator.share) { await navigator.share({ title, url: u }); return; }
     } catch (e) { if (e && e.name === 'AbortError') return; }
-    try { await navigator.clipboard.writeText(u); } catch { window.prompt('URL', u); }
+    try {
+      await navigator.clipboard.writeText(u);
+      showToast(t.copied);
+    } catch {
+      const scratch = document.createElement('textarea');
+      scratch.value = u;
+      scratch.setAttribute('readonly', '');
+      document.body.append(scratch);
+      scratch.select();
+      try {
+        showToast(document.execCommand('copy') ? t.copied : t.shareFailed);
+      } catch {
+        showToast(t.shareFailed);
+      } finally {
+        scratch.remove();
+        b.focus();
+      }
+    }
   });
 })();
