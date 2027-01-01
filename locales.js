@@ -103,7 +103,8 @@ const messages = {
     "latest": "Already up to date.",
     "updated": "Update saved. It will apply next time you open the app.",
     "updateFailed": "Update failed. Try again when online.",
-    "summaryTemplate": "Vietnam Salary ({dir}, Region {reg})\nGross: {gross} · Net: {net}\nInsurance (10.5%): −{ins} · PIT: −{pit}\nDependents: {dep} · Employer cost: {emp}"
+    "summaryTemplate": "Vietnam Salary ({dir}, Region {reg})\nGross: {gross} · Net: {net}\nInsurance (10.5%): −{ins} · PIT: −{pit}\nDependents: {dep} · Employer cost: {emp}",
+    "shareApp": "Share this app"
   },
   "vi": {
     "name": "Tiếng Việt",
@@ -205,7 +206,8 @@ const messages = {
     "latest": "Bạn đang dùng phiên bản mới nhất.",
     "updated": "Bản cập nhật sẽ có hiệu lực khi mở ứng dụng lần tới.",
     "updateFailed": "Không thể cập nhật. Hãy kiểm tra kết nối và thử lại.",
-    "summaryTemplate": "Lương Việt Nam ({dir}, Vùng {reg})\nGross: {gross} · Net: {net}\nBảo hiểm (10,5%): −{ins} · Thuế TNCN: −{pit}\nNgười phụ thuộc: {dep} · Chi phí công ty: {emp}"
+    "summaryTemplate": "Lương Việt Nam ({dir}, Vùng {reg})\nGross: {gross} · Net: {net}\nBảo hiểm (10,5%): −{ins} · Thuế TNCN: −{pit}\nNgười phụ thuộc: {dep} · Chi phí công ty: {emp}",
+    "shareApp": "Chia sẻ ứng dụng này"
   }
 };
 

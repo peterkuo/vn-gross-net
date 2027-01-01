@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "status": "confirmed",
   "device": "general",
-  "checkedVersion": "v003",
+  "checkedVersion": "v004",
   "sources": [
     {
       "id": "devices",
